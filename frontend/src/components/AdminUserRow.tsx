@@ -271,9 +271,6 @@ export function AdminUserRow({
             </span>
           )}
           {u.isBanned && <span className="badge badge-gold">{t('admin.bannedUntil', { date: new Date(u.bannedUntil!).toLocaleDateString(lang === 'ar' ? 'ar' : 'en-US') })}</span>}
-          <button type="button" className="btn btn-secondary" onClick={handleResetPassword}>
-            <Ico name="reset" size={22} /> {t('admin.resetPasswordButton')}
-          </button>
           <button type="button" className="btn btn-secondary" disabled={isSelf} onClick={handleToggleActive}>
             {u.isActive ? t('admin.deactivateButton') : t('admin.activateButton')}
           </button>
@@ -296,6 +293,12 @@ export function AdminUserRow({
       {expanded && (
         <div className="stack" style={{ gap: 12, marginTop: 12, paddingTop: 12, borderTop: '1px solid rgba(0,0,0,0.08)' }}>
           <AdminEditDetails user={u} onUpdated={onUpdated} />
+
+          <div className="field" style={{ margin: 0 }}>
+            <button type="button" className="btn btn-secondary" style={{ justifySelf: 'start', width: 'fit-content' }} onClick={handleResetPassword}>
+              <Ico name="reset" size={22} /> {t('admin.resetPasswordButton')}
+            </button>
+          </div>
 
           <div className="field" style={{ margin: 0 }}>
             <label style={{ fontSize: 13, fontWeight: 600 }}>
