@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
+import { usePortalTarget } from '../lib/portalTarget';
 import * as THREE from 'three';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth-context';
@@ -184,6 +186,8 @@ export function CraftPage() {
   useEscapeToClose(() => setConfirmOpen(false), confirmOpen);
   const [menuOpen, setMenuOpenState] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  // the intro, confirm and puzzle windows are drawn inside the full-screen element, so they show without leaving full screen
+  const portalTarget = usePortalTarget();
   const [selectedSlot, setSelectedSlot] = useState(0);
   const [craftPop, setCraftPop] = useState<{ n: number; label: string }>({ n: 0, label: '' });
   const [toast, setToast] = useState<{ n: number; text: string } | null>(null);
@@ -219,12 +223,6 @@ export function CraftPage() {
     const d = document as unknown as { exitFullscreen?: () => Promise<void>; webkitExitFullscreen?: () => void };
     if (!fsElement()) return;
     (d.exitFullscreen ?? d.webkitExitFullscreen)?.call(document);
-  }
-  function suspendImmersion() {
-    exitLock();
-    exitFullscreen();
-    // Also clears the CSS-only fallback below (a no-op if we were in real fullscreen already).
-    setIsFullscreen(false);
   }
   // Real fullscreen (document.requestFullscreen) can reject or silently no-op for reasons that
   // have nothing to do with this app — permissions-policy in an embedding iframe, browser
@@ -294,7 +292,7 @@ export function CraftPage() {
   function setIntroOpen(v: boolean) {
     introOpenRef.current = v;
     setIntroOpenState(v);
-    if (v) suspendImmersion();
+    if (v) exitLock();
   }
   function setMenuOpen(v: boolean) {
     menuOpenRef.current = v;
@@ -890,7 +888,7 @@ export function CraftPage() {
       game.mining = null;
       if (m.id === RUNE) {
         puzzleOpenRef.current = true;
-        suspendImmersion();
+        exitLock();
         void requestRunePuzzle(m.x, m.y, m.z);
         return;
       }
@@ -1666,7 +1664,7 @@ export function CraftPage() {
     try {
       const d = await api.post<{ puzzleId: string; question: string; choices: number[]; xpReward: number }>('/craft/puzzle');
       puzzleOpenRef.current = true;
-      suspendImmersion();
+      exitLock();
       setPuzzle({ kind: 'practice', puzzleId: d.puzzleId, question: d.question, choices: d.choices, xpReward: d.xpReward, phase: 'asking' });
     } catch {
       /* transient — retry the button */
@@ -2130,6 +2128,8 @@ export function CraftPage() {
         </div>
       )}
 
+      {createPortal(
+        <div dir={dir} style={{ display: 'contents' }}>
       {introOpen && (
         <div className="modal-overlay" onClick={() => setIntroOpen(false)}>
           <div className="modal-panel text-center no-scrollbar" role="dialog" aria-modal="true" aria-label={t('craft.introTitle')} style={{ maxWidth: 480 }} onClick={(e) => e.stopPropagation()}>
@@ -2181,7 +2181,8 @@ export function CraftPage() {
             <span className={`badge ${puzzle.kind === 'rune' ? 'badge-maroon' : 'badge-gold'}`} style={{ marginBottom: 10 }}>
               {puzzle.kind === 'rune' ? t('craft.runePuzzleTag') : t('craft.practicePuzzleTag')}
             </span>
-            <h2 style={{ fontSize: 30, margin: '8px 0 6px', fontVariantNumeric: 'tabular-nums' }}>{puzzle.question} = ?</h2>
+            {/* the equation always reads left to right, in Arabic and in English: 190 - 190 = ? */}
+            <h2 dir="ltr" style={{ fontSize: 30, margin: '8px 0 6px', fontVariantNumeric: 'tabular-nums', unicodeBidi: 'isolate', textAlign: 'center' }}>{puzzle.question} = ?</h2>
             <p className="muted" style={{ marginBottom: 16, fontSize: 13, fontWeight: 700 }}>
               {puzzle.kind === 'rune' ? t('craft.solveForRune', { xp: puzzle.xpReward }) : t('craft.solveForXp', { xp: puzzle.xpReward })}
             </p>
@@ -2217,6 +2218,9 @@ export function CraftPage() {
             )}
           </div>
         </div>
+      )}
+        </div>,
+        portalTarget
       )}
     </div>
   );
