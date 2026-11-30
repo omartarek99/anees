@@ -712,6 +712,7 @@ const en = {
     tryAgain: 'Try new questions',
     passed: 'Great job! The next level is open.',
     failed: "You need at least half of the answers right to open the next level. Try again!",
+    heartLost: "You lost a heart. {n} of 3 left.",
   },
   map: {
     title: 'The Adventure Map',
@@ -2077,6 +2078,7 @@ const ar: typeof en = {
     tryAgain: 'أسئلة جديدة',
     passed: 'أحسنت! المستوى التالي مفتوح الآن.',
     failed: "تحتاج إلى نصف الإجابات الصحيحة على الأقل لتفتح المستوى التالي. حاول مرة أخرى!",
+    heartLost: "خسرتَ قلبًا. باقي {n} من 3.",
   },
   map: {
     title: 'خريطة المغامرة',

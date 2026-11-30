@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Router } from 'express';
 import { db } from '../db/db.js';
 import { validateBody, requireCsrfHeader } from '../middleware/validate.js';
+import { getBattleStatus, recordBattleLoss } from '../lib/battle.js';
 import { awardXp, penalizeWrongAnswers, penalizePoints, getPlayerLevel, QUIZ_PASS_POINTS, LEVEL_QUIZ_FAIL_LOSS } from '../lib/xp.js';
 import { difficultyTierFor } from '../lib/ranks.js';
 import { getDoublePointsStatus, DOUBLE_POINTS_MULTIPLIER } from '../lib/doublePoints.js';
@@ -121,6 +122,12 @@ export function registerLevelQuiz(router: Router) {
     const stars = scoreRatio === 1 ? 3 : scoreRatio >= 0.75 ? 2 : scoreRatio >= 0.5 ? 1 : 0;
     const passed = scoreRatio >= 0.5;
 
+    // A fail (fewer than half right: under 2 of 4) also takes one of the three hearts the boss fights use (lib/battle.ts). A player who is already out of
+    // hearts (waiting for them to come back) loses nothing more: that would restart their clock.
+    let battle = getBattleStatus(req.userId!);
+    const heartLost = !passed && !battle.lockedUntil;
+    if (heartLost) battle = recordBattleLoss(req.userId!);
+
     // A pass pays a flat amount; a fail (fewer than half right: under 2 of 4) pays nothing and costs LEVEL_QUIZ_FAIL_LOSS (-1) on top of the
     // wrong answers.
     const doublePoints = getDoublePointsStatus();
@@ -164,6 +171,8 @@ export function registerLevelQuiz(router: Router) {
       xpLost,
       stars,
       passed,
+      heartLost,
+      battle,
       doublePointsActive: doublePoints.active,
       leveledUp: levelAfterXp > levelBeforeXp,
       newPlayerLevel: levelAfterXp,

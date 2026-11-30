@@ -300,7 +300,9 @@ export function CraftPage() {
     menuOpenRef.current = v;
     setMenuOpenState(v);
     if (gameRef.current) setInventory({ ...gameRef.current.inventory }); // menu reads the live counts
-    if (v) suspendImmersion();
+    // The menu (F / C) is drawn inside the full-screen element, so only the mouse is released: full screen stays on. (The intro, confirm and puzzle windows
+    // are outside that element, so they still leave full screen.)
+    if (v) exitLock();
   }
   openMenuRef.current = () => setMenuOpen(true);
 

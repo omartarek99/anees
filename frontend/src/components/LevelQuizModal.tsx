@@ -20,6 +20,9 @@ type SubmitResponse = {
   xpLost: number;
   stars: number;
   passed: boolean;
+  /** a failed round (under half right) took one of the three hearts */
+  heartLost?: boolean;
+  battle?: { triesLeft: number; maxTries: number };
   leveledUp: boolean;
   newPlayerLevel: number;
 };
@@ -111,6 +114,7 @@ export function LevelQuizModal({ levelNumber, onClose }: { levelNumber: number; 
               </p>
               {result.xpLost > 0 && <p className="muted" style={{ margin: '6px 0 0', fontSize: 14 }}>{t('common.xpLost', { xp: result.xpLost })}</p>}
               <p style={{ marginTop: 10, fontWeight: 700 }}>{result.passed ? t('levelQuiz.passed') : t('levelQuiz.failed')}</p>
+              {result.heartLost && result.battle && (<p style={{ margin: '6px 0 0', fontWeight: 700 }} role="status">❤️ {t('levelQuiz.heartLost', { n: result.battle.triesLeft })}</p>)}
             </div>
             <QuizResults questions={questions} results={result.results} />
             <div className="flex gap-sm" style={{ flexWrap: 'wrap' }}>
