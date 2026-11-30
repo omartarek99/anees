@@ -1,3 +1,4 @@
+import { usePortalTarget } from '../lib/portalTarget';
 import { lazy, Suspense, useId, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { m } from 'framer-motion';
@@ -65,6 +66,7 @@ const ICONS: Record<Way, ReactNode> = {
 };
 
 export function MapRiddle({ onSolved, onLater }: { onSolved: () => void; onLater: () => void }) {
+  const portalTarget = usePortalTarget(); // inside the full-screen map when it is full screen
   const { t } = useLanguage();
   const s: Tr = (key, vars) => (t as unknown as Tr)(`story.${key}`, vars);
   const u = useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -274,6 +276,6 @@ export function MapRiddle({ onSolved, onLater }: { onSolved: () => void; onLater
         )}
       </m.div>
     </m.div>,
-    document.body
+    portalTarget
   );
 }

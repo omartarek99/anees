@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { m } from 'framer-motion';
 import { useAuth } from '../lib/auth-context';
+import { usePortalTarget } from '../lib/portalTarget';
 import { useLanguage } from '../lib/language-context';
 import { MapRiddle } from './MapRiddle';
 import { KeyChestReveal, KeyGiftArt, TreasureScene } from './StoryArt';
@@ -46,6 +47,7 @@ function useStoryText(): Tr {
 const spring = { type: 'spring', stiffness: 260, damping: 20 } as const;
 
 function Window({ art, title, body, button, onClose }: { art?: ReactNode; title: string; body: string; button: string; onClose: () => void }) {
+  const target = usePortalTarget(); // inside the full-screen map when it is full screen, so a prize window shows there too
   return createPortal(
     <m.div className="modal-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <m.div
@@ -65,7 +67,7 @@ function Window({ art, title, body, button, onClose }: { art?: ReactNode; title:
         </button>
       </m.div>
     </m.div>,
-    document.body
+    target
   );
 }
 
