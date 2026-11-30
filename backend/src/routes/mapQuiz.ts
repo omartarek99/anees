@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Router } from 'express';
+import type { Response, Router } from 'express';
 import { db } from '../db/db.js';
 import { validateBody, requireCsrfHeader } from '../middleware/validate.js';
 import { getBattleStatus, recordBattleLoss } from '../lib/battle.js';
@@ -60,6 +60,16 @@ const submitSchema = z.object({
   answers: z.array(z.object({ questionId: z.number(), choiceIndex: z.number().min(0).max(3) })).min(1).max(8),
 });
 
+// With all three hearts gone (lib/battle.ts) no level can be played until they come back -- the same wait as the boss fights. A level that is already cleared
+// can still be replayed.
+function waitingForHearts(userId: number, progress: any, res: Response): boolean {
+  if (progress?.status === 'completed') return false;
+  const battle = getBattleStatus(userId);
+  if (!battle.lockedUntil) return false;
+  res.status(429).json({ error: 'You have no hearts left. Come back when they return.', lockedUntil: battle.lockedUntil, battle });
+  return true;
+}
+
 export function registerLevelQuiz(router: Router) {
   router.get('/quiz/:levelNumber', (req, res) => {
     const levelNumber = Number(req.params.levelNumber);
@@ -68,6 +78,7 @@ export function registerLevelQuiz(router: Router) {
       res.status(found.status).json({ error: found.error });
       return;
     }
+    if (waitingForHearts(req.userId!, found.progress, res)) return;
     const grade = gradeOf(req.userId!);
     const tier = tierOfLevel(levelNumber, req.userId!);
     const picked = [...pick('math', grade, tier, QUESTIONS_PER_SUBJECT), ...pick('science', grade, tier, QUESTIONS_PER_SUBJECT)];
@@ -101,6 +112,7 @@ export function registerLevelQuiz(router: Router) {
       return;
     }
     const { level, progress } = found;
+    if (waitingForHearts(req.userId!, progress, res)) return;
     const { answers } = req.body as { answers: { questionId: number; choiceIndex: number }[] };
 
     // Only questions that can be served for this level and grade are accepted (its own tier or the neighbours, which also covers a rank

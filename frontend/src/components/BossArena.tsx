@@ -30,7 +30,7 @@ type BossSubmitResult = {
 };
 
 /** The server answers 429 with `lockedUntil` while the player is waiting out their three lost fights. */
-const lockOf = (err: unknown): string | null => (err instanceof ApiError && err.status === 429 ? ((err.body as { lockedUntil?: string } | null)?.lockedUntil ?? null) : null);
+export const lockOf = (err: unknown): string | null => (err instanceof ApiError && err.status === 429 ? ((err.body as { lockedUntil?: string } | null)?.lockedUntil ?? null) : null);
 
 function WaitClock({ until }: { until: string }) {
   const { t } = useLanguage();
@@ -42,7 +42,7 @@ function WaitClock({ until }: { until: string }) {
   );
 }
 
-function BattleWait({ until, onClose }: { until: string; onClose: () => void }) {
+export function BattleWait({ until, onClose }: { until: string; onClose: () => void }) {
   const { t } = useLanguage();
   const left = useCountdown(until, onClose);
   return (

@@ -5,6 +5,7 @@ import { useLanguage } from '../lib/language-context';
 import { pickText, translateApiError } from '../lib/i18n';
 import { useEscapeToClose } from '../lib/useEscapeToClose';
 import { Quiz, type QuizAnswer, type QuizQuestion } from './Quiz';
+import { BattleWait, lockOf } from './BossArena';
 import { QuizResults, type ResultItem } from './QuizResults';
 
 type QuizResponse = {
@@ -38,6 +39,8 @@ export function LevelQuizModal({ levelNumber, onClose }: { levelNumber: number; 
   const [quiz, setQuiz] = useState<QuizResponse | null>(null);
   const [result, setResult] = useState<SubmitResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // all three hearts are gone: the level cannot be played until they come back
+  const [lockedUntil, setLockedUntil] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   // Bumped to ask for a fresh set of 4 random questions.
   const [round, setRound] = useState(0);
@@ -51,7 +54,7 @@ export function LevelQuizModal({ levelNumber, onClose }: { levelNumber: number; 
     api
       .get<QuizResponse>(`/map/quiz/${levelNumber}`)
       .then(setQuiz)
-      .catch((err) => setError(err instanceof ApiError ? translateApiError(lang, err.message) : t('map.loadError')));
+      .catch((err) => (lockOf(err) ? setLockedUntil(lockOf(err)) : setError(err instanceof ApiError ? translateApiError(lang, err.message) : t('map.loadError'))));
   }, [levelNumber, round]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const questions: QuizQuestion[] =
@@ -69,7 +72,8 @@ export function LevelQuizModal({ levelNumber, onClose }: { levelNumber: number; 
       setResult(data);
       await refreshUser();
     } catch (err) {
-      setError(err instanceof ApiError ? translateApiError(lang, err.message) : t('map.loadError'));
+      if (lockOf(err)) setLockedUntil(lockOf(err));
+      else setError(err instanceof ApiError ? translateApiError(lang, err.message) : t('map.loadError'));
     } finally {
       setSubmitting(false);
     }
@@ -88,8 +92,9 @@ export function LevelQuizModal({ levelNumber, onClose }: { levelNumber: number; 
           </button>
         </div>
 
+        {lockedUntil && <BattleWait until={lockedUntil} onClose={onClose} />}
         {error && <div className="form-error-banner" role="alert">{error}</div>}
-        {!quiz && !error && (
+        {!quiz && !error && !lockedUntil && (
           <div className="empty-state">
             <div className="spinner" />
           </div>
@@ -100,9 +105,9 @@ export function LevelQuizModal({ levelNumber, onClose }: { levelNumber: number; 
           </button>
         )}
 
-        {quiz && !result && <Quiz questions={questions} onSubmit={submit} submitting={submitting} matchPool={[]} />}
+        {quiz && !result && !lockedUntil && <Quiz questions={questions} onSubmit={submit} submitting={submitting} matchPool={[]} />}
 
-        {quiz && result && (
+        {quiz && result && !lockedUntil && (
           <div className="stack">
             <div className="card text-center" style={{ background: 'var(--sand)' }}>
               <h2 style={{ fontSize: 22 }}>{t('reels.correctCount', { correct: result.correctCount, total: result.total })}</h2>
