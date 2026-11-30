@@ -75,6 +75,7 @@ export function AdminUserRow({
   const { confirm } = useDialog();
   const [expanded, setExpanded] = useState(false);
   const [rowError, setRowError] = useState<string | null>(null);
+  const [rowNote, setRowNote] = useState<string | null>(null);
   // a teacher's points are their teacher points, everyone else's their XP
   const points = u.role === 'teacher' ? u.teacherPoints : u.totalXp;
   // Points are added or removed (not typed over): a choice from a list, how many, and an optional reason. The person gets a pop-up window about it.
@@ -94,6 +95,19 @@ export function AdminUserRow({
   function reportError(err: unknown) {
     const message = err instanceof ApiError ? err.message : 'Something went wrong. Please try again.';
     setRowError(translateApiError(lang, message));
+  }
+
+  // Email the person a 6-digit code to set a new password (they type it on the "Forgot password" page).
+  async function handleResetPassword() {
+    if (!(await confirm({ message: t('admin.resetPasswordConfirm', { name: u.displayName }) }))) return;
+    setRowError(null);
+    setRowNote(null);
+    try {
+      await api.post(`/admin/users/${u.id}/send-password-reset`, { lang });
+      setRowNote(t('admin.resetPasswordSent', { email: u.email }));
+    } catch (err) {
+      reportError(err);
+    }
   }
 
   async function handleToggleActive() {
@@ -257,6 +271,9 @@ export function AdminUserRow({
             </span>
           )}
           {u.isBanned && <span className="badge badge-gold">{t('admin.bannedUntil', { date: new Date(u.bannedUntil!).toLocaleDateString(lang === 'ar' ? 'ar' : 'en-US') })}</span>}
+          <button type="button" className="btn btn-secondary" onClick={handleResetPassword}>
+            <Ico name="reset" size={22} /> {t('admin.resetPasswordButton')}
+          </button>
           <button type="button" className="btn btn-secondary" disabled={isSelf} onClick={handleToggleActive}>
             {u.isActive ? t('admin.deactivateButton') : t('admin.activateButton')}
           </button>
@@ -269,6 +286,7 @@ export function AdminUserRow({
         </div>
       </div>
 
+      {rowNote && (<p role="status" style={{ margin: '8px 0 0', fontSize: 13, fontWeight: 700, color: 'var(--success, #2e7d4f)' }}>✓ {rowNote}</p>)}
       {rowError && (
         <p className="form-error-banner" style={{ marginTop: 8, marginBottom: 0 }}>
           {rowError}

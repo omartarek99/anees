@@ -1,5 +1,6 @@
 import { asyncRouter } from '../lib/asyncRouter.js';
 import multer from 'multer';
+import type { z } from 'zod';
 import { db } from '../db/db.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { requireCsrfHeader, validateBody, handleUpload } from '../middleware/validate.js';
@@ -39,6 +40,7 @@ import { r2SelfTest } from '../lib/r2.js';
 import { FRONTEND_ORIGIN } from '../lib/config.js';
 import { listFeatureStates, setFeature, featureApplies, accountFeatureStates, setAccountFeature, accountsWithOverrides } from '../lib/features.js';
 
+import { attemptQuestions, editablePayload, editSchema, saveEditedQuestions } from './worksheets.js';
 import type { Response } from 'express';
 
 export const adminRouter = asyncRouter();
@@ -125,6 +127,71 @@ adminRouter.put('/features/accounts/:id', requireCsrfHeader, validateBody(adminS
     return;
   }
   res.json(featureAccountReply(u));
+});
+
+// ---- The worksheets teachers sent to the students: the admin can look at one, correct it and take it back ----
+const SENT_SELECT = `SELECT sw.id, sw.difficulty, sw.total, sw.topic, sw.created_at, sw.question_ids_json, sw.subject_id, s.key AS subject_key, s.name AS subject_name, s.name_ar AS subject_name_ar,
+         u.display_name AS teacher_name, u.username AS teacher_username, r.title AS reel_title, r.title_ar AS reel_title_ar,
+         (SELECT COUNT(*) FROM worksheet_attempts a WHERE a.sent_worksheet_id = sw.id) AS started_count,
+         (SELECT COUNT(*) FROM worksheet_attempts a WHERE a.sent_worksheet_id = sw.id AND a.status = 'submitted') AS solved_count
+  FROM sent_worksheets sw
+  JOIN subjects s ON s.id = sw.subject_id
+  JOIN users u ON u.id = sw.teacher_id
+  LEFT JOIN reels r ON r.id = sw.reel_id`;
+function sentWorksheetSummary(r: any) {
+  return {
+    id: r.id,
+    subject: { key: r.subject_key, name: r.subject_name, nameAr: r.subject_name_ar },
+    difficulty: r.difficulty,
+    total: r.total,
+    topic: r.topic ?? null,
+    video: r.reel_title ? { title: r.reel_title, titleAr: r.reel_title_ar } : null,
+    teacher: { name: r.teacher_name, username: r.teacher_username },
+    createdAt: r.created_at,
+    startedCount: r.started_count,
+    solvedCount: r.solved_count,
+  };
+}
+
+adminRouter.get('/sent-worksheets', (_req, res) => {
+  const rows = db.prepare(`${SENT_SELECT} ORDER BY sw.id DESC LIMIT 200`).all() as any[];
+  res.json({ worksheets: rows.map(sentWorksheetSummary) });
+});
+
+adminRouter.get('/sent-worksheets/:id', (req, res) => {
+  const row = db.prepare(`${SENT_SELECT} WHERE sw.id = ?`).get(Number(req.params.id)) as any;
+  if (!row) {
+    res.status(404).json({ error: 'Worksheet not found.' });
+    return;
+  }
+  res.json({ worksheet: sentWorksheetSummary(row), questions: attemptQuestions(row).map(editablePayload) });
+});
+
+// Correct the questions of a sent worksheet. The copies students have started but not handed in follow the change; answers already handed in stay as they were.
+adminRouter.put('/sent-worksheets/:id/questions', requireCsrfHeader, validateBody(editSchema), (req, res) => {
+  const row = db.prepare(`SELECT id, subject_id, difficulty, question_ids_json FROM sent_worksheets WHERE id = ?`).get(Number(req.params.id)) as any;
+  if (!row) {
+    res.status(404).json({ error: 'Worksheet not found.' });
+    return;
+  }
+  const newIds = saveEditedQuestions(row.subject_id, row.difficulty, attemptQuestions(row), (req.body as z.infer<typeof editSchema>).questions, res);
+  if (!newIds) return;
+  const json = JSON.stringify(newIds);
+  db.prepare(`UPDATE sent_worksheets SET question_ids_json = ? WHERE id = ?`).run(json, row.id);
+  db.prepare(`UPDATE worksheet_attempts SET question_ids_json = ? WHERE sent_worksheet_id = ? AND status = 'generated'`).run(json, row.id);
+  res.json({ questions: attemptQuestions({ question_ids_json: json }).map(editablePayload) });
+});
+
+// Take a sent worksheet back: students stop seeing it, and the copies they started but did not hand in go with it. What was handed in (and its points) stays.
+adminRouter.delete('/sent-worksheets/:id', requireCsrfHeader, (req, res) => {
+  const id = Number(req.params.id);
+  if (!db.prepare(`SELECT 1 FROM sent_worksheets WHERE id = ?`).get(id)) {
+    res.status(404).json({ error: 'Worksheet not found.' });
+    return;
+  }
+  db.prepare(`DELETE FROM worksheet_attempts WHERE sent_worksheet_id = ? AND status = 'generated'`).run(id);
+  db.prepare(`DELETE FROM sent_worksheets WHERE id = ?`).run(id);
+  res.json({ ok: true });
 });
 
 const PAGE_SIZE = 20;

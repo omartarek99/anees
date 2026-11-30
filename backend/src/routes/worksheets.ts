@@ -529,7 +529,7 @@ worksheetsRouter.post('/:id/send', requireRole('teacher'), requireApprovedTeache
 // Once the worksheet is sent the students hold that copy, so it can no longer be edited.
 // ---------------------------------------------------------------------------------------
 
-function editablePayload(q: any) {
+export function editablePayload(q: any) {
   return {
     ...questionPayload(q),
     correctIndex: q.correct_index as number,
@@ -551,7 +551,7 @@ function loadTeacherAttempt(req: Request, res: Response) {
   return attempt;
 }
 
-function attemptQuestions(attempt: any): any[] {
+export function attemptQuestions(attempt: { question_ids_json: string }): any[] {
   const ids: number[] = JSON.parse(attempt.question_ids_json);
   if (ids.length === 0) return [];
   const rows = db.prepare(`SELECT * FROM worksheet_questions WHERE id IN (${ids.map(() => '?').join(',')})`).all(...ids) as any[];
@@ -566,7 +566,7 @@ worksheetsRouter.get('/:id/edit', requireRole('teacher'), (req, res) => {
 });
 
 const editChoice = z.string().trim().min(1, 'Write every answer: an answer is empty.').max(120, 'An answer is too long. Use at most 120 letters.');
-const editSchema = z.object({
+export const editSchema = z.object({
   questions: z
     .array(
       z.object({
@@ -584,29 +584,27 @@ const editSchema = z.object({
     .max(MAX_QUESTIONS),
 });
 
-worksheetsRouter.put('/:id/questions', requireRole('teacher'), requireCsrfHeader, validateBody(editSchema), (req, res) => {
-  const attempt = loadTeacherAttempt(req, res);
-  if (!attempt) return;
-  const current = attemptQuestions(attempt);
+/** Saves a worksheet's edited questions: a changed question becomes a NEW question row (topic 'edited'), an untouched one keeps its id. Returns the new list of ids,
+ * or null after answering 400 when the edit is not acceptable. Shared by the teacher's editor (above) and the admin's (routes/admin.ts). */
+export function saveEditedQuestions(subjectId: number, difficulty: string, current: any[], questions: z.infer<typeof editSchema>['questions'], res: Response): number[] | null {
   const byId = new Map(current.map((q) => [q.id, q]));
-  const { questions } = req.body as z.infer<typeof editSchema>;
   if (questions.length !== current.length || questions.some((q) => !byId.has(q.id))) {
     res.status(400).json({ error: 'These questions are not part of this worksheet.' });
-    return;
+    return null;
   }
   const distinct = (list: string[]) => new Set(list.map((c) => c.trim().toLowerCase())).size === list.length;
   for (const q of questions) {
     if (q.correctIndex >= q.choices.length || (q.choicesAr.length !== q.choices.length && q.choicesAr.some(Boolean))) {
       res.status(400).json({ error: 'Choose the right answer of every question.' });
-      return;
+      return null;
     }
     if (!distinct(q.choices) || (q.choicesAr.every(Boolean) && !distinct(q.choicesAr))) {
       res.status(400).json({ error: 'Two answers of a question are the same. Make every answer different.' });
-      return;
+      return null;
     }
     if (![q.text, q.textAr, q.explanation, q.explanationAr, ...q.choices, ...q.choicesAr].every((t) => moderateContent(t).allowed)) {
       res.status(400).json({ error: 'This text is not allowed. Write it differently.' });
-      return;
+      return null;
     }
   }
 
@@ -629,7 +627,7 @@ worksheetsRouter.put('/:id/questions', requireRole('teacher'), requireCsrfHeader
     if (same) return old.id as number;
     return Number(
       insert.run(
-        attempt.subject_id, attempt.difficulty, next.text, next.textAr, JSON.stringify(next.choices), JSON.stringify(next.choicesAr),
+        subjectId, difficulty, next.text, next.textAr, JSON.stringify(next.choices), JSON.stringify(next.choicesAr),
         next.correctIndex,
         // the explanation is only shown to a student after solving; keep the old one's meaning when the teacher left it empty
         next.explanation || mathLatin(old.explanation ?? ''), next.explanationAr || mathLatin(old.explanation_ar ?? ''),
@@ -637,6 +635,15 @@ worksheetsRouter.put('/:id/questions', requireRole('teacher'), requireCsrfHeader
       ).lastInsertRowid
     );
   });
+  return newIds;
+}
+
+worksheetsRouter.put('/:id/questions', requireRole('teacher'), requireCsrfHeader, validateBody(editSchema), (req, res) => {
+  const attempt = loadTeacherAttempt(req, res);
+  if (!attempt) return;
+  const current = attemptQuestions(attempt);
+  const newIds = saveEditedQuestions(attempt.subject_id, attempt.difficulty, current, (req.body as z.infer<typeof editSchema>).questions, res);
+  if (!newIds) return;
   db.prepare(`UPDATE worksheet_attempts SET question_ids_json = ? WHERE id = ?`).run(JSON.stringify(newIds), attempt.id);
   res.json({ questions: attemptQuestions({ question_ids_json: JSON.stringify(newIds) }).map(editablePayload) });
 });

@@ -11,13 +11,13 @@ import { AdminVideosPanel } from '../components/AdminVideosPanel';
 import { AdminReportsPanel, ExportButton } from '../components/AdminReportsPanel';
 import { AdminCertificatesPanel } from '../components/AdminCertificatesPanel';
 import { AdminFeaturesPanel } from '../components/AdminFeaturesPanel';
-import { AdminAccountsPanel } from '../components/AdminAccountsPanel';
+import { AdminSentWorksheetsPanel } from '../components/AdminSentWorksheetsPanel';
 import { AdminDashboardPanel, DashboardPeriodSelect, type DashboardPeriod } from '../components/AdminDashboardPanel';
 import { Pagination } from '../components/Pagination';
 import { GradeFilterSelect, type GradeFilter } from '../components/GradeFilterSelect';
 
 type RoleFilter = 'all' | Role;
-type Tab = 'dashboard' | 'users' | 'accounts' | 'videos' | 'reports' | 'certificates' | 'teachers' | 'features';
+type Tab = 'dashboard' | 'users' | 'worksheets' | 'videos' | 'reports' | 'certificates' | 'teachers' | 'features';
 
 function AdminUsersPanel() {
   const { user: me } = useAuth();
@@ -110,12 +110,12 @@ function AdminUsersPanel() {
   );
 }
 
-const TABS: Tab[] = ['dashboard', 'users', 'accounts', 'videos', 'reports', 'certificates', 'teachers', 'features'];
+const TABS: Tab[] = ['dashboard', 'users', 'worksheets', 'videos', 'reports', 'certificates', 'teachers', 'features'];
 
 const TITLES: Record<Tab, { title: string; subtitle: string }> = {
   dashboard: { title: 'admin.tabDashboard', subtitle: 'admin.subtitleDashboard' },
   users: { title: 'admin.tabUsers', subtitle: 'admin.pageSubtitle' },
-  accounts: { title: 'admin.tabAccounts', subtitle: 'admin.subtitleAccounts' },
+  worksheets: { title: 'admin.tabWorksheets', subtitle: 'admin.subtitleWorksheets' },
   videos: { title: 'admin.tabVideos', subtitle: 'admin.subtitleVideos' },
   reports: { title: 'admin.tabReports', subtitle: 'admin.subtitleReports' },
   certificates: { title: 'admin.tabCertificates', subtitle: 'admin.subtitleCertificates' },
@@ -145,7 +145,7 @@ export function AdminPage() {
 
       {tab === 'dashboard' && <AdminDashboardPanel days={period} />}
       {tab === 'users' && <AdminUsersPanel />}
-      {tab === 'accounts' && <AdminAccountsPanel />}
+      {tab === 'worksheets' && <AdminSentWorksheetsPanel />}
       {tab === 'videos' && <AdminVideosPanel />}
       {tab === 'reports' && <AdminReportsPanel gradeFilter={reportGrade} onGradeChange={setReportGrade} />}
       {tab === 'certificates' && <AdminCertificatesPanel />}
