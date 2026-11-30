@@ -4536,9 +4536,9 @@ label,
   inline-size: min(100%, 640px);
   gap: 6px;
   padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 30px rgba(0, 0, 0, 0.28);
+  background: rgba(10, 8, 16, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 10px 30px rgba(0, 0, 0, 0.4);
   -webkit-backdrop-filter: blur(16px) saturate(1.5);
   backdrop-filter: blur(16px) saturate(1.5);
   color: #fff;
@@ -4550,6 +4550,35 @@ label,
 }
 .map-fs-story .story-next {
   font-size: 0.8rem;
+}
+/* In full screen every control over the map is black glass with white text (the view buttons were pale yellow) */
+.map-fs-root:fullscreen .map3d-views,
+.map-fs-root.is-fullscreen .map3d-views {
+  background: rgba(10, 8, 16, 0.62);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+.map-fs-root:fullscreen .map3d-views button,
+.map-fs-root.is-fullscreen .map3d-views button {
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.map-fs-root:fullscreen .map3d-views button:hover,
+.map-fs-root.is-fullscreen .map3d-views button:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.map-fs-root:fullscreen .map3d-views button.is-active,
+.map-fs-root.is-fullscreen .map3d-views button.is-active {
+  background: var(--gold);
+  color: #2b1b00;
+  text-shadow: none;
+}
+.map-fs-root:fullscreen .map3d-zone-select,
+.map-fs-root.is-fullscreen .map3d-zone-select,
+.map-fs-root:fullscreen .map3d-here,
+.map-fs-root.is-fullscreen .map3d-here {
+  background-color: rgba(10, 8, 16, 0.62);
+  border-color: rgba(255, 255, 255, 0.22);
 }
 .map-fs-btn:hover {
   background: rgba(16, 20, 32, 0.8);
