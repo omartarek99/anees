@@ -143,6 +143,12 @@ export function MapPage() {
       {levels && (
         <div ref={fsRef} className={`map-fs-root${isFullscreen ? ' is-fullscreen' : ''}`}>
           {fsButton}
+          {/* in full screen the keys and items bar floats over the top of the map, as glass */}
+          {isFullscreen && (
+            <div className="map-fs-story">
+              <StoryPanel levels={levels} barOnly />
+            </div>
+          )}
           {battle && <BattleTries battle={battle} onOver={load} />}
 
           {flat ? (

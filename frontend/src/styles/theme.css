@@ -4513,6 +4513,44 @@ label,
   left: 50px;
   pointer-events: auto;
 }
+/* In full screen the keys and items bar floats over the top of the map as frosted glass (white text), centred between the corner buttons */
+.map-fs-story {
+  position: absolute;
+  top: 12px;
+  inset-inline: 0;
+  z-index: 55;
+  display: flex;
+  justify-content: center;
+  padding-inline: 230px; /* clear of the corner buttons and the zone list */
+  pointer-events: none;
+  --ink: #fff;
+}
+@media (max-width: 960px) {
+  .map-fs-story {
+    top: 64px; /* under the buttons on a narrow screen */
+    padding-inline: 12px;
+  }
+}
+.map-fs-story .story-bar {
+  pointer-events: auto;
+  inline-size: min(100%, 640px);
+  gap: 6px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 30px rgba(0, 0, 0, 0.28);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.map-fs-story .story-bag li {
+  font-size: 0.78rem;
+  padding: 3px 10px;
+}
+.map-fs-story .story-next {
+  font-size: 0.8rem;
+}
 .map-fs-btn:hover {
   background: rgba(16, 20, 32, 0.8);
   transform: scale(1.06);

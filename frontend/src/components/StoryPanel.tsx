@@ -77,7 +77,8 @@ const ART: Record<Milestone['id'], ReactNode> = {
   shield: <StoryArtView kind="final" fallback={<TreasureScene />} />,
 };
 
-export function StoryPanel({ levels }: { levels: readonly ApiLevel[] }) {
+/** barOnly: just the keys and items bar, without the story windows (shown inside the full-screen map, MapPage.tsx). */
+export function StoryPanel({ levels, barOnly = false }: { levels: readonly ApiLevel[]; barOnly?: boolean }) {
   const { user } = useAuth();
   const s = useStoryText();
   const [seen, setSeen] = useState<Seen | null>(() => (user ? readSeen(user.id) : null));
@@ -102,8 +103,7 @@ export function StoryPanel({ levels }: { levels: readonly ApiLevel[] }) {
   const more = (n: number) => (n === 1 ? s('more1') : n === 2 ? s('more2') : s('moreN', { n }));
   const itemName = (ms: Milestone) => s(ms.id);
 
-  return (
-    <>
+  const bar = (
       <section className="story-bar" aria-label={s('bag')}>
         <div className="story-keys">
           <b>
@@ -126,6 +126,12 @@ export function StoryPanel({ levels }: { levels: readonly ApiLevel[] }) {
         </ul>
         <p className="story-next">{next ? s('nextItem', { more: more(next.keysLeft), item: itemName(next.milestone) }) : s('allDone')}</p>
       </section>
+  );
+  if (barOnly) return bar;
+
+  return (
+    <>
+      {bar}
 
       {!seen.intro && <Window title={s('introTitle')} body={s('introBody')} button={s('start')} onClose={() => save({ ...seen, intro: true })} />}
       {riddleDue && <MapRiddle onSolved={() => save({ ...seen, riddle: true })} onLater={() => setRiddleLater(true)} />}
