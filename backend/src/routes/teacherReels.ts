@@ -336,7 +336,8 @@ function insertQuestions(reelId: number, questions: any[]) {
       JSON.stringify(q.choices),
       JSON.stringify(q.choicesAr || ['', '', '', '']),
       q.correctIndex,
-      q.explanation,
+      // the Arabic explanation is the main one: with no English text yet, the English slot (never empty) holds the Arabic one
+      q.explanation || q.explanationAr,
       q.explanationAr || '',
       i + 1
     );

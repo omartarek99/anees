@@ -211,9 +211,10 @@ export const teacherReelQuestionSchema = z.object({
   choices: z.array(choiceSchema).length(4, 'Each question needs exactly 4 choices.').refine(distinctChoices, DUPLICATE_CHOICES),
   choicesAr: z.array(z.string().trim().max(120)).length(4).refine(distinctChoices, DUPLICATE_CHOICES).optional().default(['', '', '', '']),
   correctIndex: z.number({ invalid_type_error: 'Choose the right answer of every question.' }).int().min(0).max(3),
-  explanation: sentenceText(z.string().trim().min(3, 'The explanation is too short. Write at least 3 letters.').max(500, 'The explanation is too long. Use at most 500 letters.'), 'explanation'),
-  explanationAr: arabicText(z.string().trim().max(500), 'explanation').optional().default(''),
-});
+  // The Arabic explanation is the main one and the English one is the second (optional); at least one of them has to be written.
+  explanation: sentenceText(z.string().trim().max(500, 'The explanation is too long. Use at most 500 letters.'), 'explanation').optional().default(''),
+  explanationAr: arabicText(z.string().trim().max(500, 'The explanation is too long. Use at most 500 letters.'), 'explanation').optional().default(''),
+}).refine((q) => q.explanation.length >= 3 || q.explanationAr.length >= 3, { message: 'Write the explanation (at least 3 letters).', path: ['explanationAr'] });
 
 // Questions are generated from the lesson name only (the video's title) -- the school question bank (lib/questionBank.ts) is searched for that
 // lesson -- not from the lesson script.

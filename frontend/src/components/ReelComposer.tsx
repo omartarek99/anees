@@ -239,7 +239,8 @@ export function ReelComposer({ editId, onSaved, onCancel, bare = false }: { edit
     return {
       text: !q.questionText.trim() ? 'teacherReels.errQuestionText' : textProblem(q.questionText, 'question') ?? textProblem(q.questionTextAr, 'arabic') ?? '',
       choices: q.choices.map((c, ci) => (!c.trim() ? 'teacherReels.errChoice' : dup[ci] || dupAr[ci] ? 'validation.duplicateChoice' : '')),
-      explanation: !q.explanation.trim() ? 'teacherReels.errExplanation' : textProblem(q.explanation, 'sentence') ?? textProblem(q.explanationAr, 'arabic') ?? '',
+      // the Arabic explanation is the main one (required); the English one is the second and optional
+      explanation: !q.explanationAr.trim() ? 'teacherReels.errExplanation' : textProblem(q.explanationAr, 'arabic') ?? textProblem(q.explanation, 'sentence') ?? '',
     };
   });
   const questionIncomplete = (i: number) => !!qIssues[i].text || !!qIssues[i].explanation || qIssues[i].choices.some(Boolean);
@@ -525,20 +526,20 @@ export function ReelComposer({ editId, onSaved, onCancel, bare = false }: { edit
                 </div>
               ))}
               <div className="field">
-                <label>{t('teacherReels.explanationLabel')}</label>
+                <label>{t('teacherReels.explanationArMainLabel')}</label>
                 <input
-                  value={q.explanation}
-                  onChange={(e) => updateQuestion(qi, { explanation: e.target.value })}
+                  dir="rtl"
+                  value={q.explanationAr}
+                  onChange={(e) => updateQuestion(qi, { explanationAr: e.target.value })}
                   maxLength={500}
                 />
                 {showErrors && qIssues[qi].explanation && <FieldError>{t(qIssues[qi].explanation)}</FieldError>}
               </div>
               <div className="field">
-                <label>{t('teacherReels.explanationArLabel')}</label>
+                <label>{t('teacherReels.explanationEnSecondLabel')}</label>
                 <input
-                  dir="rtl"
-                  value={q.explanationAr}
-                  onChange={(e) => updateQuestion(qi, { explanationAr: e.target.value })}
+                  value={q.explanation}
+                  onChange={(e) => updateQuestion(qi, { explanation: e.target.value })}
                   maxLength={500}
                 />
               </div>
