@@ -143,6 +143,8 @@ adminCertRouter.get('/:userId/file', async (req, res) => {
   const ext = path.extname(u.teacher_cert_path).slice(1);
   res.setHeader('Content-Type', ext === 'pdf' ? 'application/pdf' : ext === 'png' ? 'image/png' : 'image/jpeg');
   res.setHeader('Content-Disposition', 'inline');
+  // the file was uploaded by a teacher: whatever is inside it (a PDF's scripts, links) runs sandboxed, never as the signed-in admin on this site
+  res.setHeader('Content-Security-Policy', 'sandbox');
   res.setHeader('Cache-Control', 'private, no-store');
   res.send(data);
 });
