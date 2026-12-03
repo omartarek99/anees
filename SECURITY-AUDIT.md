@@ -139,10 +139,10 @@ The foundations are strong: passwords, sessions, CSRF, access control, SQL, uplo
 - **Limits:** JSON bodies capped at 100 KB, multipart fields capped, separate limits on login, codes, AI generation and
   uploads.
 - **Secrets:** `.env*` is git-ignored, and no secret patterns were found in any of the 404 commits (Google keys, private
-  keys, AWS and GitHub tokens, JWTs, key assignments). The Gemini key moved from the URL to a header (commit `b7710d6`).
+  keys, AWS and GitHub tokens, JWTs, key assignments). The Gemini key moved from the URL to a header (commit `0aee630`).
   The Firebase web key in the frontend is public by design.
 - **Build:** no source maps in production (`frontend/vite.config.ts`).
-- **Dependencies:** patched in `b7710d6`. What is left is the Firebase and exceljs advisories, whose only "fix" is an
+- **Dependencies:** patched in `0aee630`. What is left is the Firebase and exceljs advisories, whose only "fix" is an
   older major version, and zod (can only exhaust memory; needs the zod 4 migration).
 - **Prompt injection:** typed text is fenced and marked as data, a fixed system rule says never to obey it, and the AI
   can only return quiz JSON. The JSON is checked against a schema and the word filter, and reviewed by a teacher before

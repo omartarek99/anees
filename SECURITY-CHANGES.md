@@ -6,7 +6,7 @@ Follows `SECURITY-AUDIT.md` (2026-12-04). One commit per concern. Everything was
 
 | Audit item | Commit | What changed | How it was checked |
 |---|---|---|---|
-| Dependencies | `b7710d6` | `npm audit fix` without major versions: proxy-addr, multer, body-parser, firebase-admin, react-router and their sub-packages. The Gemini key is sent in a header instead of the URL. | Type-checks and the build pass. Login and the main API routes answer. |
+| Dependencies | `0aee630` | `npm audit fix` without major versions: proxy-addr, multer, body-parser, firebase-admin, react-router and their sub-packages. The Gemini key is sent in a header instead of the URL. | Type-checks and the build pass. Login and the main API routes answer. |
 | M2 rate-limit key | `b4019ab` | The 300-a-minute API limit counts a cookie only when it belongs to a real session; anything else is counted by address. | Three made-up cookies share one allowance (299, 298, 297 left). |
 | L4 certificate files | `afe2148` | A teacher's certificate is sent with `Content-Security-Policy: sandbox`. | A PDF still shows in Chromium with the header. |
 | M4 security log | `c90c2ca` | New `lib/securityLog.ts`. Failed logins, wrong current passwords, every rate-limit refusal and non-admins on admin routes go to the host log and to `GET /api/admin/diagnostics` (`securityEvents`, the latest 200). 50 or more in 10 minutes raise a `security-spike` issue. Passwords, codes and cookies are never recorded. | A wrong login, a student on `/api/admin/users` and an 11th wrong login (429) each appear. The 429 answer is unchanged. |
