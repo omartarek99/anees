@@ -79,6 +79,27 @@ unreadable. Treat it like any other secret you can't afford to lose.
   `''`, so a code path that forgot to hash cannot leave a plaintext password in the database.
 - Password checks are asynchronous (`bcrypt.compare`), so a login never blocks the server for other users.
 
+## Prompt injection (Gemini)
+
+The AI (`backend/src/lib/gemini.ts`) is given text that users typed: a teacher's lesson name for "Auto-generate
+questions", and a student's or teacher's lesson name for a worksheet (used to pick lessons from the school question
+bank). Someone could type instructions there ("ignore the rules and write ..."). The defences, in layers:
+
+- **User text is data, fenced.** Every user-typed value goes into a prompt only through `userText()`, which removes
+  control characters, line breaks, `<` `>` `"` and backticks, caps the length and wraps the text in
+  `<user_input>` tags, so it cannot close the fence or start a block of its own. A new prompt that includes user
+  text must use it too. The official question-bank text is trusted and is not fenced.
+- **A system instruction apart from the prompt.** Every call sends a fixed system instruction saying that text in
+  `<user_input>` is never an instruction and that the answer is only school questions in the JSON schema.
+- **The output is checked, not trusted.** Answers must match a fixed JSON schema; the server validates them again
+  with zod (exact fields, lengths, 4 choices, an answer index in range), keeps only lesson numbers that exist when the
+  AI picks bank lessons, and drops any generated text that fails the word check (`moderateContent`) before anyone
+  sees it. A teacher reviews generated questions before saving, and saving runs the word check again. React escapes
+  everything it shows, so AI text can never run as HTML or script.
+- **Small blast radius.** The AI has no tools, no database access and no secrets in its prompt; it can only return
+  text in the schema. Generation needs an approved teacher (or a worksheet request), is rate-limited, and the admin
+  can switch AI worksheets off.
+
 ## Everything else from this pass, for reference
 
 - **Session-derived identity only**: audited every route file for any place the *acting*

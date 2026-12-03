@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { callGemini } from './gemini.js';
+import { callGemini, userText } from './gemini.js';
 
 // The school question bank for Math and Science, grades 5, 6 and 8 (grade 8: term 1 so far), terms 1 and 2 (backend/question-bank/<subject>-<grade>-<term>.md).
 // ~40 Arabic questions per lesson, with NO answer key: it is used as source material. For a given lesson (a video, or a lesson name
@@ -149,7 +149,7 @@ const PICK_SCHEMA = { type: 'OBJECT', properties: { lessons: { type: 'ARRAY', it
 async function pickWithAi(pool: BankLesson[], topic: string): Promise<BankLesson[]> {
   const list = pool.map((l, i) => `${i}: ${l.unit} / ${l.title}`).join('\n');
   const r = await callGemini(
-    `A teacher wants questions on this lesson: "${topic}".\nBelow is the list of lessons of the school book (Arabic). Return the numbers of the 1 or 2 lessons that match it best, best first. Return an empty list if none of them matches.\n\n${list}`,
+    `A teacher wants questions on this lesson: ${userText(topic, 250)}\nBelow is the list of lessons of the school book (Arabic). Return the numbers of the 1 or 2 lessons that match it best, best first. Return an empty list if none of them matches.\n\n${list}`,
     PICK_SCHEMA,
     0,
     12_000,
