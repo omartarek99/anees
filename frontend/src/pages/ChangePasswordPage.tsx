@@ -5,13 +5,15 @@ import { useLanguage } from '../lib/language-context';
 import { translateApiError } from '../lib/i18n';
 import { Topbar } from '../components/Topbar';
 import { PasswordRules } from '../components/PasswordRules';
-import { isStrongPassword } from '../lib/password';
+import { isStrongPassword, passwordMin } from '../lib/password';
+import { useAuth } from '../lib/auth-context';
 
 /** Change your own password -- open to every role (admins have no profile page, so this lives on
  * its own route, reachable from the floating menu). The backend checks the current password and
  * signs every other device out. */
 export function ChangePasswordPage() {
   const { t, lang } = useLanguage();
+  const min = passwordMin(useAuth().user?.role);
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -38,7 +40,7 @@ export function ChangePasswordPage() {
       setError(t('profile.passwordMismatch'));
       return;
     }
-    if (!isStrongPassword(next)) {
+    if (!isStrongPassword(next, min)) {
       setError(t('auth.passwordWeak'));
       return;
     }
@@ -106,7 +108,7 @@ export function ChangePasswordPage() {
             aria-describedby="new-password-rules"
             required
           />
-          <PasswordRules id="new-password-rules" value={next} />
+          <PasswordRules id="new-password-rules" value={next} min={min} />
         </div>
         <div className="field">
           <label htmlFor="confirm-password">{t('profile.confirmPassword')}</label>

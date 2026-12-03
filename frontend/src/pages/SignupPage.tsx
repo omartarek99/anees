@@ -8,7 +8,7 @@ import { translateApiError } from '../lib/i18n';
 import { AuthShell } from '../components/AuthShell';
 import { OtpVerifyForm } from '../components/OtpVerifyForm';
 import { PasswordRules } from '../components/PasswordRules';
-import { isStrongPassword } from '../lib/password';
+import { isStrongPassword, passwordMin } from '../lib/password';
 import { useFeatures } from '../lib/features-context';
 import { TEACHER_SUBJECTS } from '../lib/teacherSubjects';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
@@ -75,7 +75,7 @@ export function SignupPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!isStrongPassword(password)) {
+    if (!isStrongPassword(password, passwordMin(role))) {
       setError(t('auth.passwordWeak'));
       return;
     }
@@ -263,7 +263,7 @@ export function SignupPage() {
               aria-describedby="password-hint"
             />
           </div>
-          <PasswordRules id="password-hint" value={password} />
+          <PasswordRules id="password-hint" value={password} min={passwordMin(role)} />
 
           {/* School + class (students) / subject taught + ID (teachers) come last, after the
               account basics above. */}

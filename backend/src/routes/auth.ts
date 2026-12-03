@@ -30,7 +30,7 @@ import { recordIssue } from '../lib/diagnostics.js';
 import { securityEvent } from '../lib/securityLog.js';
 import { getFirebaseAdminAuth } from '../lib/firebaseAdmin.js';
 import { encrypt, decrypt, hashForLookup } from '../lib/encryption.js';
-import { BCRYPT_COST } from '../lib/password.js';
+import { BCRYPT_COST, newPasswordProblem } from '../lib/password.js';
 import { createGoogleUser, findGoogleUser, verifyGoogleToken } from '../lib/googleAuth.js';
 
 export const authRouter = asyncRouter();
@@ -119,6 +119,11 @@ authRouter.post(
     }
     if (!moderateText(schoolName).allowed) {
       res.status(400).json({ error: 'This school name is not allowed. Write the real name of your school.' });
+      return;
+    }
+    const passwordProblem = await newPasswordProblem(password, role);
+    if (passwordProblem) {
+      res.status(400).json({ error: passwordProblem });
       return;
     }
     const existing = db
@@ -675,6 +680,12 @@ authRouter.post('/reset-password', authLimiter, requireCsrfHeader, validateBody(
     res.status(429).json({ error: 'Too many wrong codes. Ask for a new code.' });
     return;
   }
+  // checked after the code, so it says nothing about an email the person does not own; the code stays valid for a second try
+  const passwordProblem = await newPasswordProblem(newPassword, user.role);
+  if (passwordProblem) {
+    res.status(400).json({ error: passwordProblem });
+    return;
+  }
 
   const adminAuth = await getFirebaseAdminAuth();
   if (!adminAuth) {
@@ -748,8 +759,9 @@ authRouter.post('/change-password', authLimiter, requireCsrfHeader, requireAuth,
     res.status(400).json({ error: 'The new password must be different from your current one.' });
     return;
   }
-  if (user.role === 'admin' && newPassword.length < 12) {
-    res.status(400).json({ error: 'An admin password needs at least 12 characters.' });
+  const passwordProblem = await newPasswordProblem(newPassword, user.role);
+  if (passwordProblem) {
+    res.status(400).json({ error: passwordProblem });
     return;
   }
 
