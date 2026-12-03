@@ -9,6 +9,7 @@
     "build": "tsc -p tsconfig.json && node -e \"require('fs').copyFileSync('src/db/schema.sql','dist/db/schema.sql')\"",
     "start": "node dist/index.js",
     "admin:delete-user": "tsx scripts/delete-user.ts",
+    "security:check": "tsx scripts/security-check.ts",
     "bank:answers": "tsx scripts/build-bank-answers.ts"
   },
   "dependencies": {
