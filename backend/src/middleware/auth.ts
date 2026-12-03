@@ -1,3 +1,4 @@
+import { securityEvent } from '../lib/securityLog.js';
 import type { Request, Response, NextFunction } from 'express';
 import { SESSION_COOKIE, getUserIdForToken } from '../lib/session.js';
 import { db } from '../db/db.js';
@@ -86,6 +87,7 @@ export function forbidRole(role: 'student' | 'teacher' | 'admin') {
 export function requireRole(...roles: ('student' | 'teacher' | 'admin')[]) {
   return (req: Request, res: Response, next: NextFunction) => {
     if (!roles.includes(req.userRole as 'student' | 'teacher' | 'admin')) {
+      if (roles.length === 1 && roles[0] === 'admin') securityEvent('admin-refused', req.ip, `user=${req.userId} ${req.method} ${req.originalUrl.split('?')[0]}`);
       res.status(403).json({ error: 'Your account type can\'t open this page.' });
       return;
     }

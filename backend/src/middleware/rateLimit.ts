@@ -1,5 +1,16 @@
 import type { Request } from 'express';
-import rateLimit from 'express-rate-limit';
+import baseRateLimit, { type Options } from 'express-rate-limit';
+import { securityEvent } from '../lib/securityLog.js';
+
+// Every limiter below records each refused request in the security log (lib/securityLog.ts), then answers as express-rate-limit would.
+const rateLimit = (options: Partial<Options>) =>
+  baseRateLimit({
+    handler: (req, res, _next, o) => {
+      securityEvent('rate-limited', req.ip, `${req.method} ${req.originalUrl.split('?')[0]}`);
+      res.status(o.statusCode).send(o.message);
+    },
+    ...options,
+  });
 import { SESSION_COOKIE, getUserIdForToken } from '../lib/session.js';
 
 export const authLimiter = rateLimit({

@@ -30,6 +30,7 @@ import { createOtp } from '../lib/otp.js';
 import { parseRoleFilter, parseGrade, pageViewStats, countReportUsers, queryReportRows, reportTotals, monthlyWatch, trailingMonthKeys, SINCE_30_DAYS, quizzesSolvedTotal, pageViewsLast30Days } from '../lib/reportData.js';
 import { buildReportWorkbook } from '../lib/reportExcel.js';
 import { recentIssues, recordIssue } from '../lib/diagnostics.js';
+import { recentSecurityEvents } from '../lib/securityLog.js';
 import { queueAllUnoptimised } from '../lib/videoOptimize.js';
 import { CERTIFICATE_IMAGE_BUCKET, CERTIFICATE_IMAGE_PATH_PREFIX } from '../lib/certificateImage.js';
 import { PLAQUE_PATH, issueRankCertificates, emailCertificate, revokeCertificate } from '../lib/rankCertificates.js';
@@ -55,7 +56,7 @@ adminRouter.post('/optimize-videos', requireCsrfHeader, (_req, res) => {
 });
 
 adminRouter.get('/diagnostics', async (_req, res) => {
-  res.json({ mail: await mailStatus(), r2: await r2SelfTest(FRONTEND_ORIGIN), recentIssues: recentIssues(), node: process.version, env: process.env.NODE_ENV ?? null });
+  res.json({ mail: await mailStatus(), r2: await r2SelfTest(FRONTEND_ORIGIN), recentIssues: recentIssues(), securityEvents: recentSecurityEvents(), node: process.version, env: process.env.NODE_ENV ?? null });
 });
 
 // Manually kicks off a double-quiz-points window right now, on top of the automatic random

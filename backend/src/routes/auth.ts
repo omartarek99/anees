@@ -27,6 +27,7 @@ import { isCurrentlyBanned } from '../lib/accountStatus.js';
 import { sendVerificationEmail, sendOtpEmail, sendResetOtpEmail, otpDeliveryAvailable, type SendResult } from '../lib/mailer.js';
 import { createOtp, verifyOtp, clearOtp } from '../lib/otp.js';
 import { recordIssue } from '../lib/diagnostics.js';
+import { securityEvent } from '../lib/securityLog.js';
 import { getFirebaseAdminAuth } from '../lib/firebaseAdmin.js';
 import { encrypt, decrypt, hashForLookup } from '../lib/encryption.js';
 import { BCRYPT_COST } from '../lib/password.js';
@@ -305,6 +306,7 @@ authRouter.post('/login', loginIpLimiter, loginAccountLimiter, requireCsrfHeader
   const { username, password } = req.body;
   const result = await authenticate(username, password);
   if (!result.ok) {
+    if (result.status === 401) securityEvent('login-failed', req.ip, `username=${username}`);
     res.status(result.status).json(result.body);
     return;
   }
@@ -355,6 +357,7 @@ authRouter.post('/linked-accounts', authLimiter, requireCsrfHeader, requireAuth,
   const { username, password } = req.body as { username: string; password: string };
   const result = await authenticate(username, password);
   if (!result.ok) {
+    if (result.status === 401) securityEvent('login-failed', req.ip, `username=${username}`);
     res.status(result.status).json(result.body);
     return;
   }
@@ -704,6 +707,7 @@ authRouter.post('/change-password/code', authLimiter, requireCsrfHeader, require
   }
   const ok = user.firebase_uid ? (await firebaseSignIn(decrypt(user.email), currentPassword)).ok : await comparePassword(currentPassword, user.password_hash);
   if (!ok) {
+    securityEvent('password-check-failed', req.ip, `user=${req.userId}`);
     res.status(401).json({ error: 'Your current password is wrong. Check it and try again.' });
     return;
   }
@@ -763,6 +767,7 @@ authRouter.post('/change-password', authLimiter, requireCsrfHeader, requireAuth,
     }
     const signIn = await firebaseSignIn(decrypt(user.email), currentPassword);
     if (!signIn.ok) {
+      securityEvent('password-check-failed', req.ip, `user=${req.userId}`);
       res.status(401).json({ error: 'Your current password is wrong. Check it and try again.' });
       return;
     }
@@ -776,6 +781,7 @@ authRouter.post('/change-password', authLimiter, requireCsrfHeader, requireAuth,
     clearOtp(user.id, 'reset');
   } else {
     if (!(await comparePassword(currentPassword, user.password_hash))) {
+      securityEvent('password-check-failed', req.ip, `user=${req.userId}`);
       res.status(401).json({ error: 'Your current password is wrong. Check it and try again.' });
       return;
     }
