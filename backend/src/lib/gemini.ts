@@ -211,9 +211,10 @@ export async function callGemini(prompt: string, schema: unknown, temperature: n
       let d: any;
       try {
         const post = (withThinking: boolean) =>
-          fetch(`${urlFor(model)}?key=${apiKey}`, {
+          fetch(urlFor(model), {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            // the key goes in a header, never the URL: URLs end up in proxy and error logs
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
             // A hung upstream must not hang the user's request forever.
             signal: AbortSignal.timeout(Math.min(25_000, budget)), // a model that has not answered in 25s is not going to help: try the next one
             body: JSON.stringify({
