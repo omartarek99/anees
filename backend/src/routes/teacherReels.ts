@@ -194,7 +194,14 @@ teacherReelsRouter.post(
       return;
     }
 
-    res.json({ questions: parsed.data });
+    // The same word check as a saved lesson, before the teacher even sees them: a question that slipped past the AI's rules is dropped.
+    const questions = parsed.data.filter((q) => moderateReelContent({ title: '', titleAr: '', scriptText: '', scriptTextAr: '', questions: [q] }));
+    if (questions.length === 0) {
+      res.status(502).json({ error: "We couldn't make questions now. Try again, or write them yourself." });
+      return;
+    }
+
+    res.json({ questions });
   }
 );
 
