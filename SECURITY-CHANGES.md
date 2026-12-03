@@ -18,6 +18,24 @@ Follows `SECURITY-AUDIT.md` (2026-12-04). One commit per concern. Everything was
 | M3 admin code | `8307537` | After the right password, an admin gets a 6-digit code by email (Arabic and English), and the session is only made at `POST /api/auth/login/code`. The code works once, for 10 minutes, with 5 wrong tries, and at most 6 codes per admin an hour. It is kept in memory (no database change). It goes to the admin's own address, or to `ADMIN_CODE_EMAIL` for the local admin accounts, whose address is made up. In production, if it cannot be sent the sign-in stops (503). Google sign-in, linking an admin account and switching into one are refused for admins. | Signing in as `dev_admin` shows the code screen and sets no cookie. A wrong code is refused in Arabic, the right code opens the admin dashboard, and the same code a second time is refused. A replaced ticket is refused. Linking the admin from a student account is refused (403). Two new checks in the security script. |
 | L5 school name | none | No change needed. The audit was wrong here: a student's school is already shown only on their own profile (`ownProfile`) and in admin pages, so it reaches fewer people than the rule you approved (the student, friends, teachers and admins). Showing it to friends and teachers would widen it, so I left it as is. | `GET /api/users/dev_student` from another account answers `schoolName: null`. |
 
+## ZAP baseline scan (localhost only)
+
+ZAP 2.17.1 (core package, with a portable Java 21, both checked against their published SHA-256) ran in silent mode against
+`http://localhost:5190`, the local dev server. It crawled the site, then ran a passive scan. The traffic also included the main API
+calls, both signed out and signed in as `dev_student`. It reached 49 URLs, all on localhost: nothing was sent anywhere else, and no
+active attacks were run. Full report: `docs/zap-baseline-local.html`.
+
+| Risk | Finding | Where | Verdict |
+|---|---|---|---|
+| High | none | | |
+| Medium | Missing anti-clickjacking header | 7 pages | Dev server only. `vercel.json` sends `X-Frame-Options: DENY` on every page in production, and the API sends it too. |
+| Medium | CSP header not set | 7 pages | Dev server only. Production sends the CSP as report-only for now. Enforcing it is step 2 of "To do after deploying". |
+| Medium | Sub-resource integrity missing | The Google Fonts stylesheet | Accepted. Google serves different CSS to each browser, so an integrity hash cannot work. The CSP already limits styles and fonts to Google's two font hosts. Self-hosting the fonts would remove it, if you want that. |
+| Low | `X-Content-Type-Options` missing | Pages, icons and Vite's dev files | Dev server only. `vercel.json` and the API send `nosniff`. |
+| Info | "Suspicious comment" | `index.html` | False alarm: a comment containing the word "later". |
+
+No API response (`/api/...`) raised anything.
+
 ## To do after deploying
 
 1. **Set `ADMIN_CODE_EMAIL` on Render before this goes live.** It is the inbox for the admin sign-in code, and Resend must be able to
@@ -38,8 +56,6 @@ Follows `SECURITY-AUDIT.md` (2026-12-04). One commit per concern. Everything was
 
 ## Not done
 
-- **OWASP ZAP baseline scan:** approved, but ZAP needs Java 17 or newer, and this computer has none. It needs one more
-  download (a Java runtime) before it can run against localhost.
 - **gitleaks or trufflehog:** not installed. A pattern scan over all 404 commits found no secrets.
 - **Remaining advisories:** Firebase and exceljs can only be "fixed" by going back to older majors. zod is a
   memory-use DoS that needs the zod 4 migration.

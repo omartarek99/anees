@@ -164,8 +164,8 @@ The foundations are strong: passwords, sessions, CSRF, access control, SQL, uplo
 
 ## Not run, needs your OK
 
-- **OWASP ZAP baseline scan:** ZAP is not installed. It is a large download (about 200 MB) and would run only against
-  localhost.
+- **OWASP ZAP baseline scan:** done later, against localhost only. No high findings; the rest come from the dev server or
+  are accepted. See `SECURITY-CHANGES.md`.
 - **gitleaks or trufflehog:** not installed. I ran an equivalent pattern scan over the full history instead (clean).
 
 ## Proposed fix plan (after approval)
