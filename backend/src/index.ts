@@ -31,6 +31,7 @@ import { violationsRouter } from './routes/violations.js';
 import { featuresRouter } from './routes/features.js';
 import { applyChallengePool } from './lib/challengePool.js';
 import { FRONTEND_ORIGIN } from './lib/config.js';
+import { securityEvent } from './lib/securityLog.js';
 
 seed();
 ensureSubjects();
@@ -121,6 +122,20 @@ app.use('/api/certificates', requireAuth, certificatesRouter);
 app.use('/api/guide', requireAuth, guideRouter);
 app.use('/api/challenges', requireAuth, requireRole('student'), requireFeature('challenges'), challengesRouter);
 app.use('/api/violations', violationsRouter);
+// The website's Content-Security-Policy (vercel.json) sends what it blocks here. Each kind of violation is recorded once in the security log
+// (lib/securityLog.ts), readable at GET /api/admin/diagnostics. Browsers post these without the CSRF header, and nothing here changes data.
+const seenCspReports = new Set<string>();
+app.post('/api/csp-report', express.json({ type: ['application/csp-report', 'application/reports+json'], limit: '10kb' }), (req, res) => {
+  const body = req.body as any;
+  const r = body?.['csp-report'] ?? (Array.isArray(body) ? body[0]?.body : null) ?? {};
+  const directive = String(r['violated-directive'] ?? r.effectiveDirective ?? '');
+  const key = `${directive} ${String(r['blocked-uri'] ?? r.blockedURL ?? '')}`.slice(0, 160);
+  if (directive && !seenCspReports.has(key) && seenCspReports.size < 500) {
+    seenCspReports.add(key);
+    securityEvent('csp', req.ip, `${key} on ${String(r['document-uri'] ?? r.documentURL ?? '').slice(0, 100)}`);
+  }
+  res.status(204).end();
+});
 
 app.use((_req, res) => {
   res.status(404).json({ error: 'We couldn\'t find what you asked for.' });

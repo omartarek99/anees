@@ -1,8 +1,25 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+// The site's Content-Security-Policy (vercel.json) lets the inline <script>s of index.html run by their sha256 hashes. Editing one of them changes
+// its hash, so the build stops and prints the new hash to put in vercel.json -- otherwise the policy would block that script on the live site.
+const cspInlineScripts = () => ({
+  name: 'csp-inline-scripts',
+  apply: 'build' as const,
+  transformIndexHtml(html: string) {
+    const policy = readFileSync(new URL('../vercel.json', import.meta.url), 'utf8');
+    for (const [, attrs, code] of html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g)) {
+      if (/application\/ld\+json/.test(attrs)) continue; // data, not a script
+      const hash = `'sha256-${createHash('sha256').update(code.replace(/\r\n/g, '\n')).digest('base64')}'`; // as Vercel builds it (LF)
+      if (!policy.includes(hash)) throw new Error(`An inline <script> in index.html changed. Put ${hash} in place of its old hash in vercel.json (script-src).`);
+    }
+  },
+});
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), cspInlineScripts()],
   // The source code is not shipped with the site: no source maps, and no comments left in the built files.
   esbuild: { legalComments: 'none' },
   build: {
