@@ -28,7 +28,8 @@ export const authLimiter = rateLimit({
 const loginLoadTestSkip = () => process.env.NODE_ENV !== 'production' && process.env.DISABLE_RATE_LIMITS === '1';
 export const loginAccountLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 10,
+  limit: 5, // wrong tries per account name per 15 minutes
+  skipSuccessfulRequests: true, // a right password is not a guess: signing in on several devices never locks anyone out
   standardHeaders: true,
   legacyHeaders: false,
   skip: loginLoadTestSkip,

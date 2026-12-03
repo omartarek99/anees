@@ -89,8 +89,8 @@ else {
   check('made-up session cookies share one allowance', r2 < r1, [r1, r2]);
   const name = probeName();
   let last = 0;
-  for (let i = 0; i < 11; i++) last = (await post('/auth/login', { username: name, password: 'Wrong-pass1!' })).status;
-  check('the 11th wrong login for one username is rate-limited (429)', last === 429, last);
+  for (let i = 0; i < 6; i++) last = (await post('/auth/login', { username: name, password: 'Wrong-pass1!' })).status;
+  check('the 6th wrong login for one username is rate-limited (429)', last === 429, last);
 }
 
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nAll security checks passed.');
