@@ -1,7 +1,6 @@
-import crypto from 'node:crypto';
 import type { Request } from 'express';
 import rateLimit from 'express-rate-limit';
-import { SESSION_COOKIE } from '../lib/session.js';
+import { SESSION_COOKIE, getUserIdForToken } from '../lib/session.js';
 
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -35,10 +34,12 @@ export const loginIpLimiter = rateLimit({
   message: { error: 'Too many attempts. Wait a few minutes, then try again.' },
 });
 
-// Signed-in people are counted one by one (by their session), everyone else by address: a whole school sharing one address no longer shares one allowance.
+// Signed-in people are counted one by one (by their account), everyone else by address: a whole school sharing one address no longer shares one allowance.
+// Only a cookie that belongs to a real session counts as signed in -- otherwise a script could send a new made-up cookie with every request and get a
+// fresh allowance each time.
 function apiKey(req: Request): string {
-  const token = req.cookies?.[SESSION_COOKIE] as string | undefined;
-  return token ? `u:${crypto.createHash('sha256').update(token).digest('hex').slice(0, 24)}` : `ip:${req.ip}`;
+  const userId = getUserIdForToken(req.cookies?.[SESSION_COOKIE] as string | undefined);
+  return userId ? `u:${userId}` : `ip:${req.ip}`;
 }
 
 // For load tests only (loadtest/README.md): one machine firing hundreds of requests a minute would just
