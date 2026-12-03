@@ -5,8 +5,8 @@ Method: code review of every route, middleware and helper that touches auth, the
 URLs; a secret-pattern scan of all 404 commits; `npm audit`; and a short set of attack requests against the **local**
 server only (results at the end). Nothing was run against production.
 
-Status: the fixes that needed no decision are done. See `SECURITY-CHANGES.md` for each one and what still waits for a
-decision.
+Status: everything you approved is done (M1-M4, L1-L4). L5 needed no change (see its note). M5 still waits for your decision.
+See `SECURITY-CHANGES.md` for each change.
 
 ## Summary
 
@@ -85,6 +85,8 @@ The foundations are strong: passwords, sessions, CSRF, access control, SQL, uplo
 - **Fix:** send it with `Content-Security-Policy: sandbox`, so nothing in the file can act as the site.
 
 ### L5. Any signed-in user can see another student's school name (Low, privacy)
+- **Correction:** this finding was wrong. `profileSummary` already shows the school only for teachers. A student's school is added
+  only on their own profile (`ownProfile`) and in admin pages, which is stricter than the fix below. No change was made.
 - **Where:** `backend/src/routes/users.ts:86` (`profileSummary`).
 - **Risk:** the users are children. School name plus display name is identifying information that any account can read.
 - **Fix (needs your decision):** show the school only to the student themselves, their friends, teachers and admins.
@@ -177,4 +179,4 @@ rejection and rate limits, and runs against localhost only.
 3. M1 CSP, report-only first: no decision needed.
 4. M4 auth-event logging and the spike flag: no decision needed.
 5. L3 7-day idle timeout: no decision needed unless you object.
-6. M3, M5, L1, L2, L5: each waits for your answer.
+6. M3, L1, L2: done after your answers. L5: no change needed. M5: waits for your answer.

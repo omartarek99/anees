@@ -12,31 +12,34 @@ Follows `SECURITY-AUDIT.md` (2026-12-04). One commit per concern. Everything was
 | M4 security log | `c90c2ca` | New `lib/securityLog.ts`. Failed logins, wrong current passwords, every rate-limit refusal and non-admins on admin routes go to the host log and to `GET /api/admin/diagnostics` (`securityEvents`, the latest 200). 50 or more in 10 minutes raise a `security-spike` issue. Passwords, codes and cookies are never recorded. | A wrong login, a student on `/api/admin/users` and an 11th wrong login (429) each appear. The 429 answer is unchanged. |
 | M1 CSP | `3eacd4a` | `Content-Security-Policy-Report-Only` in `vercel.json`, with violation reports sent to `POST /api/csp-report` and into the security log. The build stops if an inline script in `index.html` changes without its hash being updated in `vercel.json`. | The production build was served locally with the policy **enforced**. The landing page, login, home, reels, worksheets, map, leaderboard, profile, friends and Quarry load with no violation and with their fonts. An injected inline script is blocked and its report reaches the log. |
 | L3 idle timeout | `1b5bb4e` | A session ends 7 days after its last use, and at most 30 days after sign-in. Existing sessions follow the rule from their next use. No schema change. | A new session gets 7 days; a far-off end is brought to 7 days on use; day 29 stays capped at day 30; an expired session gets 401 and is deleted. |
-| Testing | `9979d81` | `npm run security:check --prefix backend` runs 16 attack checks against localhost only (see the script header). | All 16 pass. With the old rate-limit code put back, the made-up-cookie check fails, as it should. |
+| Testing | `9979d81` | `npm run security:check --prefix backend` runs attack checks against localhost only (see the script header): 16 at first, 18 now. | All pass. With the old rate-limit code put back, the made-up-cookie check fails, as it should. |
+| L1 passwords | `40d6a3f` | Teachers and admins need 12 characters; students keep 8. Signup, "forgot password" and change password refuse a password found in Have I Been Pwned's leak list. Only the first 5 characters of its SHA-1 hash are sent, and the answer is padded. If the service does not answer within 3 seconds, the check is skipped. The forms show "At least 12 characters" to teachers and admins. | A teacher's or admin's 8-character password is refused; `P@ssw0rd2024!` is refused as leaked; a student's 8-character password passes. The admin's change-password page lists the 12-character rule in Arabic. |
+| L2 login tries | `888c5af` | 5 wrong passwords per account name per 15 minutes (was 10). Right passwords no longer count, so signing in on several devices never locks anyone out. | The security check expects the 6th wrong try to get 429, and it does. |
+| M3 admin code | `8307537` | After the right password, an admin gets a 6-digit code by email (Arabic and English), and the session is only made at `POST /api/auth/login/code`. The code works once, for 10 minutes, with 5 wrong tries, and at most 6 codes per admin an hour. It is kept in memory (no database change). It goes to the admin's own address, or to `ADMIN_CODE_EMAIL` for the local admin accounts, whose address is made up. In production, if it cannot be sent the sign-in stops (503). Google sign-in, linking an admin account and switching into one are refused for admins. | Signing in as `dev_admin` shows the code screen and sets no cookie. A wrong code is refused in Arabic, the right code opens the admin dashboard, and the same code a second time is refused. A replaced ticket is refused. Linking the admin from a student account is refused (403). Two new checks in the security script. |
+| L5 school name | none | No change needed. The audit was wrong here: a student's school is already shown only on their own profile (`ownProfile`) and in admin pages, so it reaches fewer people than the rule you approved (the student, friends, teachers and admins). Showing it to friends and teachers would widen it, so I left it as is. | `GET /api/users/dev_student` from another account answers `schoolName: null`. |
 
 ## To do after deploying
 
-1. **Watch the CSP reports** for a few days: `GET /api/admin/diagnostics`, entries with `kind: "csp"`. Google sign-in
+1. **Set `ADMIN_CODE_EMAIL` on Render before this goes live.** It is the inbox for the admin sign-in code, and Resend must be able to
+   send to it. Without it, admins cannot sign in in production. If mail ever fails, `ADMIN_LOGIN_CODE=off` lets them in again. Remove it
+   once mail works.
+2. **Watch the CSP reports** for a few days: `GET /api/admin/diagnostics`, entries with `kind: "csp"`. Google sign-in
    could not be tried locally (there are no Firebase keys here), so this is where a missing address would show. Once only
    expected reports appear, rename the header in `vercel.json` from `Content-Security-Policy-Report-Only` to
    `Content-Security-Policy` to enforce it.
-2. **Check `TRUST_PROXY_HOPS=2` on Render** (audit N1).
-3. **Confirm a backup restore has been tested** (audit N2).
+3. **Check `TRUST_PROXY_HOPS=2` on Render** (audit N1).
+4. **Confirm a backup restore has been tested** (audit N2).
 
 ## Waiting for your decision
 
 | Item | Question |
 |---|---|
-| M3 | Ask admins for an emailed 6-digit code after their password? |
 | M5 | Make the Render server accept only traffic that comes through Vercel (a secret header from a small Vercel middleware)? |
-| L1 | Minimum 12 characters for teachers and admins (8 for students)? Check new passwords against known leaks (an outside call to Have I Been Pwned)? |
-| L2 | Lower the login limit from 10 to 5 tries per 15 minutes? |
-| L5 | Show a student's school only to the student, their friends, teachers and admins? |
 
 ## Not done
 
-- **OWASP ZAP baseline scan:** needs ZAP installed (about 200 MB). Waiting for your OK; it would run against localhost
-  only.
+- **OWASP ZAP baseline scan:** approved, but ZAP needs Java 17 or newer, and this computer has none. It needs one more
+  download (a Java runtime) before it can run against localhost.
 - **gitleaks or trufflehog:** not installed. A pattern scan over all 404 commits found no secrets.
 - **Remaining advisories:** Firebase and exceljs can only be "fixed" by going back to older majors. zod is a
   memory-use DoS that needs the zod 4 migration.
