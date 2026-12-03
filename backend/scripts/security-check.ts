@@ -31,6 +31,10 @@ check('wrong password is refused (401)', (await post('/auth/login', { username: 
 const sqli = await post('/auth/login', { username: "' OR 1=1 --", password: "' OR '1'='1" });
 check('SQL injection in the login is refused', sqli.status === 400 || sqli.status === 401, sqli.status);
 const student = await login('dev_student', 'devpass123');
+const adminPw = await post('/auth/login', { username: 'dev_admin', password: 'adminpass123' });
+check('an admin password alone does not sign in (an emailed code is asked)', !adminPw.headers.get('set-cookie') && [200, 429].includes(adminPw.status), adminPw.status);
+const fakeCode = await post('/auth/login/code', { ticket: 'x'.repeat(43), code: '123456' });
+check('a made-up admin code ticket is refused (400)', fakeCode.status === 400, fakeCode.status);
 
 // --- CSRF
 const noCsrf = await post('/auth/dismiss-warning', {}, { 'Content-Type': 'application/json' }, student);

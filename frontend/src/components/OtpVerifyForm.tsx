@@ -8,7 +8,8 @@ import { translateApiError } from '../lib/i18n';
 /** "Enter the 6-digit code we emailed you" -- shared by the signup and login pages. On success
  * the backend verifies the account AND logs the user in (auth-context sets the user), so the
  * router moves on by itself. `idToken` is the Firebase token from signup / the login response. */
-export function OtpVerifyForm({ idToken, initialCooldown = 60 }: { idToken: string; initialCooldown?: number }) {
+/** With `onVerify` the code is checked by it instead, and there is no resend button (an admin's sign-in code: a new one comes from signing in again). */
+export function OtpVerifyForm({ idToken, initialCooldown = 60, onVerify }: { idToken: string; initialCooldown?: number; onVerify?: (code: string) => Promise<void> }) {
   const { verifyOtp, resendVerification } = useAuth();
   const { t, lang } = useLanguage();
   const [code, setCode] = useState('');
@@ -30,7 +31,7 @@ export function OtpVerifyForm({ idToken, initialCooldown = 60 }: { idToken: stri
     setInfo(null);
     setSubmitting(true);
     try {
-      await verifyOtp(idToken, code);
+      await (onVerify ? onVerify(code) : verifyOtp(idToken, code));
     } catch (err) {
       const message = err instanceof ApiError ? err.message : 'Something went wrong. Please try again.';
       setError(translateApiError(lang, message));
@@ -88,7 +89,7 @@ export function OtpVerifyForm({ idToken, initialCooldown = 60 }: { idToken: stri
       <button className="btn btn-primary btn-block" type="submit" disabled={submitting || code.length !== 6}>
         {submitting ? t('auth.otpVerifying') : t('auth.otpButton')}
       </button>
-      <button
+      {!onVerify && (<button
         className="btn btn-secondary btn-block"
         type="button"
         style={{ marginTop: 10 }}
@@ -96,7 +97,7 @@ export function OtpVerifyForm({ idToken, initialCooldown = 60 }: { idToken: stri
         disabled={resending || cooldown > 0}
       >
         {resending ? t('auth.resending') : cooldown > 0 ? t('auth.otpResendIn', { s: cooldown }) : t('auth.otpResend')}
-      </button>
+      </button>)}
     </form>
   );
 }

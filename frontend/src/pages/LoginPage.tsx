@@ -11,7 +11,7 @@ import { GoogleSignInButton } from '../components/GoogleSignInButton';
 const UNVERIFIED_ERROR = 'Please verify your email before logging in.';
 
 export function LoginPage() {
-  const { login, loginWithGoogle, resendVerification } = useAuth();
+  const { login, loginWithAdminCode, loginWithGoogle, resendVerification } = useAuth();
   const { t, lang } = useLanguage();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -22,6 +22,8 @@ export function LoginPage() {
   const [unverifiedMethod, setUnverifiedMethod] = useState<'otp' | 'link'>('link');
   // Set once a code has been emailed -- swaps the login form for the code-entry form.
   const [otpToken, setOtpToken] = useState<string | null>(null);
+  // An admin's right password: the ticket waits for the emailed code (backend lib/adminLoginCode.ts).
+  const [adminTicket, setAdminTicket] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [resending, setResending] = useState(false);
   const [resent, setResent] = useState(false);
@@ -37,7 +39,8 @@ export function LoginPage() {
     setResent(false);
     setSubmitting(true);
     try {
-      await login({ username, password });
+      const { ticket } = await login({ username, password });
+      if (ticket) setAdminTicket(ticket);
     } catch (err) {
       const message = err instanceof ApiError ? err.message : 'Something went wrong. Please try again.';
       setError(translateApiError(lang, message));
@@ -97,6 +100,25 @@ export function LoginPage() {
             onClick={(e) => {
               e.preventDefault();
               setGoogleToken(null);
+            }}
+          >
+            {t('auth.backToLogin')}
+          </a>
+        </p>
+      </AuthShell>
+    );
+  }
+
+  if (adminTicket) {
+    return (
+      <AuthShell title={t('auth.otpTitle')} subtitle={t('auth.otpSubtitleLogin')}>
+        <OtpVerifyForm idToken="" onVerify={(code) => loginWithAdminCode(adminTicket, code)} />
+        <p className="text-center muted" style={{ marginTop: 18 }}>
+          <a
+            href="/login"
+            onClick={(e) => {
+              e.preventDefault();
+              setAdminTicket(null);
             }}
           >
             {t('auth.backToLogin')}

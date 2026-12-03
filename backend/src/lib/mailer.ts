@@ -215,6 +215,24 @@ export function sendCertificateEmail(to: string, title: string, imageUrl: string
   return postToResend(to, certificateContent(title, imageUrl));
 }
 
+/** An admin's sign-in code (lib/adminLoginCode.ts), in Arabic and then English. Needs Resend; without it nothing is sent. */
+export function sendAdminCodeEmail(to: string, code: string): Promise<SendResult> {
+  if (!resendConfigured) return Promise.resolve({ ok: false, error: 'RESEND_NOT_CONFIGURED' });
+  const box = `<p dir="ltr" style="text-align:center;margin:22px 0"><span style="display:inline-block;background:#f6f1ea;border:2px dashed #8a1538;border-radius:14px;padding:14px 26px;font-family:Consolas,Menlo,monospace;font-size:36px;font-weight:bold;letter-spacing:10px;color:#8a1538">${code}</span></p>`;
+  return postToResend(to, {
+    subject: `Anees admin sign-in code: ${code}`,
+    html: `<div style="font-family:Tahoma,Arial,sans-serif;background:#f6f1ea;padding:24px">
+  <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px;border:1px solid #eadfd2">
+    <h1 style="color:#8a1538;margin:0 0 12px;font-size:24px">Anees 🦅</h1>
+    <p dir="rtl" style="font-size:16px;color:#222;line-height:1.7">رمز الدخول إلى حساب المشرف. صالح لمدة 10 دقائق ولمرة واحدة. إذا لم تحاول الدخول الآن فغيّر كلمة المرور فورًا.</p>
+    <p style="font-size:16px;color:#222;line-height:1.6">Your admin sign-in code. It works once, for 10 minutes. If you did not just try to sign in, change the password now.</p>
+    ${box}
+  </div>
+</div>`,
+    text: `رمز الدخول إلى حساب المشرف: ${code}\nصالح لمدة 10 دقائق. إذا لم تحاول الدخول الآن فغيّر كلمة المرور فورًا.\n\nYour Anees admin sign-in code: ${code}\nIt works once, for 10 minutes. If you did not just try to sign in, change the password now.`,
+  });
+}
+
 /** Sends the account-verification LINK email.
  *
  * With Resend configured (RESEND_API_KEY + EMAIL_FROM) and a Firebase service account available,

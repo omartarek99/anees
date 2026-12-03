@@ -57,7 +57,9 @@ type AuthContextValue = {
     /** Language for the verification email. */
     lang?: 'en' | 'ar';
   }) => Promise<{ email: string; idToken: string; method: 'otp' | 'link' }>;
-  login: (input: { username: string; password: string }) => Promise<void>;
+  /** Resolves with a `ticket` when the account is an admin's: the session then comes from loginWithAdminCode and the emailed code. */
+  login: (input: { username: string; password: string }) => Promise<{ ticket?: string }>;
+  loginWithAdminCode: (ticket: string, code: string) => Promise<void>;
   /** Signs in (or, with a `role`, signs up) with a Firebase ID token from the Google popup. `needsRole` = a new Google account that still has to pick student / teacher. */
   loginWithGoogle: (idToken: string, role?: 'student' | 'teacher') => Promise<{ needsRole: boolean; created: boolean }>;
   /** The step after a Google sign-up: name, school and grade (student) or subject (teacher). */
@@ -151,9 +153,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const login: AuthContextValue['login'] = async (input) => {
-    const data = await api.post<{ user: User }>('/auth/login', input);
+    const data = await api.post<{ user?: User; ticket?: string }>('/auth/login', input);
+    if (!data.user) return { ticket: data.ticket };
     setUser(data.user);
     void reloadIfOutdated(); // signing in is a good moment to pick up a newer version of the site (once)
+    return {};
+  };
+
+  const loginWithAdminCode: AuthContextValue['loginWithAdminCode'] = async (ticket, code) => {
+    const data = await api.post<{ user: User }>('/auth/login/code', { ticket, code });
+    setUser(data.user);
   };
 
   const loginWithGoogle: AuthContextValue['loginWithGoogle'] = async (idToken, role) => {
@@ -221,7 +230,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, signup, login, loginWithGoogle, completeProfile, logout, switchAccount, refreshUser, verifyEmail, resendVerification, verifyOtp, dismissWarning, dismissRankDrop }}
+      value={{ user, loading, signup, login, loginWithAdminCode, loginWithGoogle, completeProfile, logout, switchAccount, refreshUser, verifyEmail, resendVerification, verifyOtp, dismissWarning, dismissRankDrop }}
     >
       {children}
     </AuthContext.Provider>

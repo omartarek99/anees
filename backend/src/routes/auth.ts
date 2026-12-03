@@ -24,7 +24,8 @@ import {
   firebaseDeleteUser,
 } from '../lib/firebase.js';
 import { isCurrentlyBanned } from '../lib/accountStatus.js';
-import { sendVerificationEmail, sendOtpEmail, sendResetOtpEmail, otpDeliveryAvailable, type SendResult } from '../lib/mailer.js';
+import { sendVerificationEmail, sendOtpEmail, sendResetOtpEmail, sendAdminCodeEmail, otpDeliveryAvailable, type SendResult } from '../lib/mailer.js';
+import { adminCodeAddress, checkAdminCode, startAdminCode } from '../lib/adminLoginCode.js';
 import { createOtp, verifyOtp, clearOtp } from '../lib/otp.js';
 import { recordIssue } from '../lib/diagnostics.js';
 import { securityEvent } from '../lib/securityLog.js';
@@ -315,9 +316,52 @@ authRouter.post('/login', loginIpLimiter, loginAccountLimiter, requireCsrfHeader
     res.status(result.status).json(result.body);
     return;
   }
+  if (adminCodeOn(result.user)) {
+    // an admin's right password only earns an emailed code; the session comes from /login/code
+    const started = startAdminCode(result.user.id);
+    if (!started) {
+      res.status(429).json({ error: 'You asked for too many codes. Try again later.' });
+      return;
+    }
+    const to = adminCodeAddress(result.user.email);
+    const sent: SendResult = to ? await sendAdminCodeEmail(to, started.code) : { ok: false, error: 'NO_ADDRESS (set ADMIN_CODE_EMAIL)' };
+    if (!sent.ok) {
+      if (isProd) {
+        console.error('Sending the admin sign-in code failed:', sent.error);
+        recordIssue('admin-code', sent.error);
+        res.status(503).json({ error: "We couldn't send the code. Wait a little and try again." });
+        return;
+      }
+      console.log(`[dev] admin sign-in code for ${result.user.username}: ${started.code} (no mail here: ${sent.error})`);
+    }
+    res.json({ codeRequired: true, ticket: started.ticket });
+    return;
+  }
   const { token } = createSession(result.user.id);
   res.cookie(SESSION_COOKIE, token, cookieOptions);
   res.json({ user: publicUser(result.user) });
+});
+
+// Admin sign-in, step 2: the emailed code (lib/adminLoginCode.ts) turns the ticket from /login into a session.
+const adminCodeSchema = z.object({ ticket: z.string().min(20).max(100), code: z.string().regex(/^\d{6}$/, 'Write the 6-digit code we sent you.') });
+authRouter.post('/login/code', authLimiter, requireCsrfHeader, validateBody(adminCodeSchema), (req, res) => {
+  const { ticket, code } = req.body as { ticket: string; code: string };
+  const checked = checkAdminCode(ticket, code);
+  if (!checked.ok) {
+    securityEvent('login-failed', req.ip, `admin code ${checked.reason}`);
+    res.status(checked.reason === 'locked' ? 429 : 400).json({
+      error: checked.reason === 'invalid' ? 'The code is wrong. Check it and try again.' : checked.reason === 'expired' ? 'This code has expired. Ask for a new code.' : 'Too many wrong codes. Ask for a new code.',
+    });
+    return;
+  }
+  const user = db.prepare(`SELECT * FROM users WHERE id = ?`).get(checked.userId) as any;
+  if (!user || !user.is_active || isCurrentlyBanned(user.banned_until)) {
+    res.status(403).json({ error: 'This account is stopped. Contact the Anees team.' });
+    return;
+  }
+  const { token } = createSession(user.id);
+  res.cookie(SESSION_COOKIE, token, cookieOptions);
+  res.json({ user: publicUser(user) });
 });
 
 // ---------------------------------------------------------------------------------------
@@ -352,6 +396,11 @@ function closeLinkedGroups() {
 }
 closeLinkedGroups(); // links made before groups existed (each new account linked only to the first one) are completed at start-up
 
+// Admins sign in only with their password and the emailed code: not through Google, a linked account or an account switch. ADMIN_LOGIN_CODE=off
+// on the host switches the code off (a way back in if mail breaks); it is on everywhere else.
+const adminCodeOn = (user: { role: string }) => user.role === 'admin' && process.env.ADMIN_LOGIN_CODE !== 'off';
+const ADMIN_PASSWORD_ONLY = 'Admin accounts sign in only with their username, password and the emailed code.';
+
 const isLinked = (a: number, b: number) => !!db.prepare(`SELECT 1 FROM linked_accounts WHERE user_id = ? AND linked_user_id = ?`).get(a, b);
 
 authRouter.get('/linked-accounts', requireAuth, (req, res) => {
@@ -368,6 +417,10 @@ authRouter.post('/linked-accounts', authLimiter, requireCsrfHeader, requireAuth,
   }
   if (result.user.id === req.userId) {
     res.status(400).json({ error: 'You are already using this account.' });
+    return;
+  }
+  if (adminCodeOn(result.user)) {
+    res.status(403).json({ error: ADMIN_PASSWORD_ONLY });
     return;
   }
   const link = db.prepare(`INSERT OR IGNORE INTO linked_accounts (user_id, linked_user_id) VALUES (?, ?)`);
@@ -398,6 +451,10 @@ authRouter.post('/switch-account', authLimiter, requireCsrfHeader, requireAuth, 
   const target = db.prepare(`SELECT * FROM users WHERE id = ?`).get(userId) as any;
   if (!target || !target.is_active) {
     res.status(403).json({ error: 'This account is stopped. Contact the Anees team.' });
+    return;
+  }
+  if (adminCodeOn(target)) {
+    res.status(403).json({ error: ADMIN_PASSWORD_ONLY });
     return;
   }
   if (isCurrentlyBanned(target.banned_until)) {
@@ -454,6 +511,10 @@ authRouter.post('/google', authLimiter, requireCsrfHeader, validateBody(googleAu
   }
   if (isCurrentlyBanned(user.banned_until)) {
     res.status(403).json({ error: 'This account is suspended for now. Try again when the suspension ends.', bannedUntil: user.banned_until });
+    return;
+  }
+  if (adminCodeOn(user)) {
+    res.status(403).json({ error: ADMIN_PASSWORD_ONLY });
     return;
   }
 

@@ -2834,6 +2834,7 @@ const apiErrorMap: Record<string, string> = {
   "We couldn't find this video. It may have been deleted.": "لم نجد هذا الفيديو. ربما تم حذفه.",
   "Your current password is wrong. Check it and try again.": "كلمة المرور الحالية غير صحيحة. تأكد منها وحاول مرة أخرى.",
   "The new password must be different from your current one.": "يجب أن تكون كلمة المرور الجديدة مختلفة عن الحالية.",
+  "Admin accounts sign in only with their username, password and the emailed code.": "حسابات المشرفين تدخل فقط باسم المستخدم وكلمة المرور والرمز المرسل بالبريد.",
   "An admin password needs at least 12 characters.": "كلمة مرور المشرف يجب أن تكون 12 حرفًا على الأقل.",
   "Teachers and admins need a password of at least 12 characters.": "يجب أن تكون كلمة مرور المعلم أو المشرف 12 حرفًا على الأقل.",
   "This password has appeared in a data leak, so it is easy to guess. Choose a different one.": "ظهرت كلمة المرور هذه في تسريب بيانات، لذا يسهل تخمينها. اختر كلمة مرور أخرى.",
