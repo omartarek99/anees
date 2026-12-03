@@ -14,9 +14,8 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 function getInitialTheme(): Theme {
   const stored = localStorage.getItem(STORAGE_KEY);
   if (stored === 'light' || stored === 'dark') return stored;
-  // No explicit choice yet -- follow the OS/browser preference for this first visit; from
-  // here on the stored choice above always wins, even if the OS preference later changes.
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  // No choice yet: the site opens in dark mode (the person can switch to light, and that choice is kept).
+  return 'dark';
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

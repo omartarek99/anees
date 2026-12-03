@@ -80,7 +80,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Set the language, direction and colour theme BEFORE the first draw, exactly as the app does it later (lib/language-context.tsx and
-         lib/theme-context.tsx: the saved choice, else Arabic and the system's light/dark). Without this the first draw is English / left-to-right / no theme,
+         lib/theme-context.tsx: the saved choice, else Arabic and dark). Without this the first draw is English / left-to-right / no theme,
          and about 100 ms later the app switches to Arabic / right-to-left / dark, so the heading font, the direction and every line of text change and the
          whole page jumps (layout shift 0.2-0.3 on a computer). -->
     <script>
@@ -94,7 +94,7 @@
           var t = localStorage.getItem('anees_theme');
           if (t === 'light' || t === 'dark') theme = t;
         } catch (e) {}
-        if (!theme) theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        if (!theme) theme = 'dark'; // dark unless the person chose light
         d.lang = lang;
         d.dir = lang === 'ar' ? 'rtl' : 'ltr';
         d.dataset.theme = theme;
