@@ -91,7 +91,7 @@
         try {
           var l = localStorage.getItem('anees_lang');
           if (l === 'en' || l === 'ar') lang = l;
-          var t = localStorage.getItem('anees_theme');
+          var t = localStorage.getItem('anees_theme_choice');
           if (t === 'light' || t === 'dark') theme = t;
         } catch (e) {}
         if (!theme) theme = 'dark'; // dark unless the person chose light
