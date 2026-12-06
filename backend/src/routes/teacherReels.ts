@@ -18,7 +18,7 @@ import { syncTeacherPoints } from '../lib/xp.js';
 import { VIDEO_BUCKET, VIDEO_PATH_PREFIX, deleteReelVideoIfAny } from '../lib/reelVideo.js';
 import { generateQuizQuestions } from '../lib/gemini.js';
 import { findBankMatch, isBankGrade } from '../lib/questionBank.js';
-import { aiGenerationLimiter, videoUploadLimiter } from '../middleware/rateLimit.js';
+import { aiDailyLimiter, aiGenerationLimiter, videoUploadLimiter } from '../middleware/rateLimit.js';
 
 export const teacherReelsRouter = asyncRouter();
 
@@ -147,6 +147,7 @@ teacherReelsRouter.post(
   requireApprovedTeacher,
   requireCsrfHeader,
   aiGenerationLimiter,
+  aiDailyLimiter,
   validateBody(generateQuestionsSchema),
   async (req, res) => {
     const body = req.body as import('zod').infer<typeof generateQuestionsSchema>;

@@ -2,6 +2,7 @@ import { FRONTEND_ORIGIN } from './config.js';
 import { firebaseSendVerificationEmail } from './firebase.js';
 import { getFirebaseAdminAuth, loadServiceAccount } from './firebaseAdmin.js';
 import { recordIssue } from './diagnostics.js';
+import { takeEmail } from './spendGuard.js';
 
 // Hosting dashboards / "Add from .env" sometimes leave stray spaces or wrapping quotes on pasted
 // values -- an EMAIL_FROM of "Anees <no-reply@...>" WITH the quotes makes Resend reject every send.
@@ -141,7 +142,9 @@ function resetOtpContent(code: string, lang: 'ar' | 'en'): EmailContent {
   };
 }
 
-async function postToResend(to: string, { subject, html, text }: EmailContent): Promise<SendResult> {
+async function postToResend(to: string, { subject, html, text }: EmailContent, essential = false): Promise<SendResult> {
+  // today's emails for the site, or this address's for the hour, are used up (lib/spendGuard.ts)
+  if (!takeEmail(to, essential)) return { ok: false, error: 'EMAIL_LIMIT' };
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -230,7 +233,7 @@ export function sendAdminCodeEmail(to: string, code: string): Promise<SendResult
   </div>
 </div>`,
     text: `رمز الدخول إلى حساب المشرف: ${code}\nصالح لمدة 10 دقائق. إذا لم تحاول الدخول الآن فغيّر كلمة المرور فورًا.\n\nYour Anees admin sign-in code: ${code}\nIt works once, for 10 minutes. If you did not just try to sign in, change the password now.`,
-  });
+  }, true);
 }
 
 /** Sends the account-verification LINK email.

@@ -1,3 +1,5 @@
+import { takeAiCall } from './spendGuard.js';
+
 // One key or several. The keys are tried in this order, and the next one is used when the one before is out of quota (or rejected):
 //   GEMINI_API_KEY          the main key
 //   GEMINI_API_KEY_BACKUP   a second key, used only when the main one cannot answer
@@ -190,6 +192,7 @@ export async function callGemini(prompt: string, schema: unknown, temperature: n
   if (!GEMINI_API_KEY) {
     return { ok: false, error: 'NOT_CONFIGURED' };
   }
+  if (!takeAiCall()) return { ok: false, error: 'DAILY_LIMIT' }; // the whole site's AI calls for today are used up (lib/spendGuard.ts)
   try {
     let res: Response | null = null;
     let data: any = null;

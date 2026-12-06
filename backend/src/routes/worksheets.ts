@@ -6,7 +6,7 @@ import { wordsText } from '../lib/textRules.js';
 import { db } from '../db/db.js';
 import { forbidRole, requireRole, requireApprovedTeacher } from '../middleware/auth.js';
 import { validateBody, requireCsrfHeader } from '../middleware/validate.js';
-import { worksheetAiLimiter } from '../middleware/rateLimit.js';
+import { aiDailyLimiter, worksheetAiLimiter } from '../middleware/rateLimit.js';
 import { awardXp, penalizeWrongAnswers, syncTeacherPoints, WORKSHEET_XP_PER_CORRECT } from '../lib/xp.js';
 import { gradeAnswers } from '../lib/grading.js';
 import fs from 'node:fs';
@@ -277,7 +277,7 @@ function limitAiWhenAi(req: Request, res: Response, next: NextFunction) {
       res.status(403).json({ error: 'Worksheets made by the AI are closed for now. Please try again later.', featureOff: 'ai_worksheets' });
       return;
     }
-    worksheetAiLimiter(req, res, next);
+    worksheetAiLimiter(req, res, () => aiDailyLimiter(req, res, next));
     return;
   }
   next();

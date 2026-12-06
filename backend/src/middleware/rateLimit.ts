@@ -75,12 +75,27 @@ export const apiLimiter = rateLimit({
 
 // Auto-generating quiz questions calls a paid external API (Gemini) per request -- a
 // tighter, dedicated limit keeps that cost bounded regardless of how generous apiLimiter is.
+// Per signed-in teacher, not per address: the address can be faked (SECURITY-AUDIT.md M5). Must run after requireAuth.
 export const aiGenerationLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 15,
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: (req) => `user:${(req as any).userId ?? 'anon'}`,
   message: { error: 'Too many attempts. Wait a few minutes, then try again.' },
+});
+
+// Everything one person asks the AI for in a day (AI worksheets and teachers' generated questions share it), on top of the
+// 15-minute limits: without it one account could keep the AI busy all day. AI_DAILY_PER_USER overrides the 40.
+// The whole site also has a daily ceiling on AI calls (lib/spendGuard.ts). Must run after requireAuth.
+const configuredAiPerUser = Number.parseInt(process.env.AI_DAILY_PER_USER ?? '', 10);
+export const aiDailyLimiter = rateLimit({
+  windowMs: 24 * 60 * 60 * 1000,
+  limit: Number.isInteger(configuredAiPerUser) && configuredAiPerUser > 0 ? configuredAiPerUser : 40,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => `ai-day:${(req as any).userId ?? 'anon'}`,
+  message: { error: "You have used today's AI questions. Try again tomorrow." },
 });
 
 // Worksheets built from a video call the AI on EVERY click (a fresh set each time), so this
