@@ -1,23 +1,28 @@
 import { useState } from 'react';
 import { RiAppleFill, RiAndroidFill } from '@remixicon/react';
 import { useLanguage } from '../lib/language-context';
-import { useInstallApp, downloadApk } from '../lib/pwa';
+import { useInstallApp } from '../lib/pwa';
 
 type Platform = 'ios' | 'android';
 
 /** "Get the app" block at the bottom of the landing page: one button for iPhone and one for Android.
- * Android downloads the APK file in one tap (and shows how to open it); iPhone shows the "Add to Home Screen" steps,
- * since Apple allows no app file outside the App Store. The visitor's own platform opens by default. Hidden once
+ * Both put the site on the home screen as a shortcut: Android opens Chrome's install dialog in one tap (or shows the
+ * "Add to Home screen" steps), iPhone shows the Share -> "Add to Home Screen" steps. The visitor's own platform opens by default. Hidden once
  * the site is already running as an installed app. */
 export function AppDownloadSection() {
   const { t } = useLanguage();
-  const { ios, android, installed } = useInstallApp();
+  const { ios, android, installed, install } = useInstallApp();
   const [open, setOpen] = useState<Platform | null>(ios ? 'ios' : android ? 'android' : null);
   if (installed) return null;
 
-  function onAndroid() {
-    downloadApk();
-    setOpen('android'); // the short "open the file" guide appears under the buttons
+  async function onAndroid() {
+    // Same idea as the iPhone: the site goes on the home screen as a shortcut (no file to download). Chrome's own "Add to Home screen"
+    // dialog opens when it has offered one; otherwise the short manual steps appear under the buttons.
+    if (await install()) {
+      setOpen(null);
+      return;
+    }
+    setOpen('android');
   }
 
   const steps = open && { title: t(`pwa.${open}Title`), text: t(`pwa.${open}Steps`) };

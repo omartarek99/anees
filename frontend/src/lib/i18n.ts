@@ -1320,7 +1320,7 @@ const en = {
     iosTitle: 'Install on iPhone',
     iosSteps: 'Open this site in Safari, tap the Share button, choose "Add to Home Screen", then tap Add.',
     androidTitle: 'Install on Android',
-    androidSteps: 'The app file is downloading. Open it from your notifications or Downloads, and if Android asks, allow installing from this browser, then tap Install.',
+    androidSteps: 'Open this site in Chrome, tap the ⋮ menu, choose "Add to Home screen" (or "Install app"), then tap Add.',
   },
   landing: {
     navLessons: 'Lessons',
@@ -2705,7 +2705,7 @@ const ar: typeof en = {
     iosTitle: 'التثبيت على الآيفون',
     iosSteps: 'افتح الموقع في متصفح Safari، ثم اضغط زر المشاركة، واختر «إضافة إلى الشاشة الرئيسية»، ثم اضغط «إضافة».',
     androidTitle: 'التثبيت على الأندرويد',
-    androidSteps: 'يتم الآن تحميل ملف التطبيق. افتحه من الإشعارات أو من التنزيلات، وإذا طلب أندرويد السماح بالتثبيت من هذا المتصفح فاسمح له، ثم اضغط «تثبيت».',
+    androidSteps: 'افتح الموقع في متصفح Chrome، ثم اضغط قائمة ⋮، واختر «إضافة إلى الشاشة الرئيسية» (أو «تثبيت التطبيق»)، ثم اضغط «إضافة».',
   },
   landing: {
     navLessons: 'الدروس',

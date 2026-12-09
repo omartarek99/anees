@@ -1,19 +1,24 @@
 import { useState } from 'react';
 import { RiDownloadLine } from '@remixicon/react';
 import { useLanguage } from '../lib/language-context';
-import { useInstallApp, downloadApk } from '../lib/pwa';
+import { useInstallApp } from '../lib/pwa';
 
-/** "Install app" entry: downloads the Android app file in one tap; on iPhone it shows the short manual steps. Renders nothing once the app is installed or on a
+/** "Install app" entry: puts the site on the home screen as a shortcut. Android opens Chrome's install dialog in one tap (or shows the manual steps when
+ * Chrome offered none); iPhone shows the short manual steps. Renders nothing once the app is installed or on a
  * desktop browser with no install offer. `variant` only changes the look to suit the surrounding menu. */
 export function InstallAppButton({ variant = 'menu', onDone }: { variant?: 'menu' | 'landing'; onDone?: () => void }) {
   const { t } = useLanguage();
-  const { available, ios } = useInstallApp();
+  const { available, ios, install } = useInstallApp();
   const [showSteps, setShowSteps] = useState(false);
   if (!available) return null;
 
-  function onClick() {
-    // Android: download the app file right away; iPhone has no app file, so it just shows the steps.
-    if (!ios) downloadApk();
+  async function onClick() {
+    // Android: Chrome's own "Add to Home screen" dialog when it has offered one; iPhone (or no offer) shows the steps.
+    if (!ios && (await install())) {
+      setShowSteps(false);
+      onDone?.();
+      return;
+    }
     setShowSteps(true);
   }
 
