@@ -142,6 +142,7 @@ export function AdminPage() {
     <div className="stack">
       {/* the Features page has no title card: its tab bar is fixed at the top of the window (AdminFeaturesPanel) and says where you are */}
       {tab !== 'features' && <Topbar title={t(TITLES[tab].title)} subtitle={t(TITLES[tab].subtitle)} actions={actions} />}
+      {tab === 'features' && <h1 className="sr-only">{t(TITLES.features.title)}</h1>}
 
       {tab === 'dashboard' && <AdminDashboardPanel days={period} />}
       {tab === 'users' && <AdminUsersPanel />}

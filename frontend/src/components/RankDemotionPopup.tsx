@@ -61,7 +61,7 @@ export function RankDemotionPopup() {
       img.src = src;
       return img.decode().catch(() => undefined);
     };
-    const frames = [...new Set([before.frame, after.frame])].map((k) => decode(`/images/frames/${k}.png`));
+    const frames = [...new Set([before.frame, after.frame])].map((k) => decode(`/images/frames/${k}.webp`));
     const badges = [from.key, to.key].map((k) => decode(`/images/ranks/${k}.webp?v=6`));
     const me = api
       .get<{ profile: { avatarKey?: string; avatarUrl?: string | null } }>('/users/me')
@@ -194,8 +194,8 @@ function FrameSwap({ from, to, swapped, avatarKey, photoUrl }: { from: string; t
       <span className="rd-pic" style={{ inlineSize: hole, blockSize: hole }}>
         <Avatar avatarKey={avatarKey} photoUrl={photoUrl} size={Math.round(hole * 1.06)} />
       </span>
-      <img className={`rd-frame rd-frame-old${swapped ? ' is-gone' : ''}`} src={`/images/frames/${from}.png`} width={frame(from)} height={frame(from)} alt="" decoding="async" />
-      <img className={`rd-frame rd-frame-new${swapped ? ' is-here' : ''}`} src={`/images/frames/${to}.png`} width={frame(to)} height={frame(to)} alt="" decoding="async" />
+      <img className={`rd-frame rd-frame-old${swapped ? ' is-gone' : ''}`} src={`/images/frames/${from}.webp`} width={frame(from)} height={frame(from)} alt="" decoding="async" />
+      <img className={`rd-frame rd-frame-new${swapped ? ' is-here' : ''}`} src={`/images/frames/${to}.webp`} width={frame(to)} height={frame(to)} alt="" decoding="async" />
     </span>
   );
 }

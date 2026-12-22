@@ -1,6 +1,6 @@
 import type { RankKey } from './medalLevels';
 
-// The rank frames in /images/frames/<rank>.png: a square picture with the round hole for the profile picture in the middle.
+// The rank frames in /images/frames/<rank>.webp: a square picture with the round hole for the profile picture in the middle.
 // `ratio` is the hole's diameter over the image's width; `hole` is how big the picture is drawn (css px), chosen so the widest frames
 // (the winged ones, whose hole is small) stay about 300 px across. Made from the artwork sheet by cutting each frame out and centring its hole.
 export const RANK_FRAMES: Record<RankKey | `teacher_${string}`, { ratio: number; hole: number }> = {

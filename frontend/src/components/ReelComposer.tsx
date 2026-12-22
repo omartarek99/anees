@@ -473,8 +473,9 @@ export function ReelComposer({ editId, onSaved, onCancel, bare = false }: { edit
                 </button>
               </div>
               <div className="field">
-                <label>{t('teacherReels.questionTextLabel')}</label>
+                <label htmlFor={`rc-${qi}-q`}>{t('teacherReels.questionTextLabel')}</label>
                 <input
+                  id={`rc-${qi}-q`}
                   value={q.questionText}
                   onChange={(e) => updateQuestion(qi, { questionText: e.target.value })}
                   maxLength={300}
@@ -482,8 +483,9 @@ export function ReelComposer({ editId, onSaved, onCancel, bare = false }: { edit
                 {showErrors && qIssues[qi].text && <FieldError>{t(qIssues[qi].text)}</FieldError>}
               </div>
               <div className="field">
-                <label>{t('teacherReels.questionTextArLabel')}</label>
+                <label htmlFor={`rc-${qi}-q-ar`}>{t('teacherReels.questionTextArLabel')}</label>
                 <input
+                  id={`rc-${qi}-q-ar`}
                   dir="rtl"
                   value={q.questionTextAr}
                   onChange={(e) => updateQuestion(qi, { questionTextAr: e.target.value })}
@@ -526,8 +528,9 @@ export function ReelComposer({ editId, onSaved, onCancel, bare = false }: { edit
                 </div>
               ))}
               <div className="field">
-                <label>{t('teacherReels.explanationArMainLabel')}</label>
+                <label htmlFor={`rc-${qi}-why-ar`}>{t('teacherReels.explanationArMainLabel')}</label>
                 <input
+                  id={`rc-${qi}-why-ar`}
                   dir="rtl"
                   value={q.explanationAr}
                   onChange={(e) => updateQuestion(qi, { explanationAr: e.target.value })}
@@ -536,8 +539,9 @@ export function ReelComposer({ editId, onSaved, onCancel, bare = false }: { edit
                 {showErrors && qIssues[qi].explanation && <FieldError>{t(qIssues[qi].explanation)}</FieldError>}
               </div>
               <div className="field">
-                <label>{t('teacherReels.explanationEnSecondLabel')}</label>
+                <label htmlFor={`rc-${qi}-why`}>{t('teacherReels.explanationEnSecondLabel')}</label>
                 <input
+                  id={`rc-${qi}-why`}
                   value={q.explanation}
                   onChange={(e) => updateQuestion(qi, { explanation: e.target.value })}
                   maxLength={500}

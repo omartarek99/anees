@@ -141,7 +141,7 @@ export function AdminCertificatesPanel() {
         {formError && <div className="form-error-banner">{formError}</div>}
 
         <div className="field">
-          <label>{t('admin.certRecipientLabel')}</label>
+          <label htmlFor="cert-recipient">{t('admin.certRecipientLabel')}</label>
           {recipient ? (
             <div className="flex-between" style={{ alignItems: 'center' }}>
               <span>
@@ -154,6 +154,7 @@ export function AdminCertificatesPanel() {
           ) : (
             <>
               <input
+                id="cert-recipient"
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -183,13 +184,13 @@ export function AdminCertificatesPanel() {
         </div>
 
         <div className="field">
-          <label>{t('admin.certTitleLabel')}</label>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder={t('admin.certTitlePlaceholder')} />
+          <label htmlFor="cert-title">{t('admin.certTitleLabel')}</label>
+          <input id="cert-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder={t('admin.certTitlePlaceholder')} />
         </div>
 
         <div className="field">
-          <label>{t('admin.certTypeLabel')}</label>
-          <div className="flex gap-sm" style={{ flexWrap: 'wrap' }}>
+          <label id="cert-type">{t('admin.certTypeLabel')}</label>
+          <div className="flex gap-sm" role="group" aria-labelledby="cert-type" style={{ flexWrap: 'wrap' }}>
             {CERT_TYPES.map((ct) => {
               const palette = CERT_PALETTES[ct];
               const selected = type === ct;
@@ -197,6 +198,7 @@ export function AdminCertificatesPanel() {
                 <button
                   key={ct}
                   type="button"
+                  aria-pressed={selected}
                   onClick={() => setType(ct)}
                   style={{
                     display: 'flex',
@@ -222,8 +224,9 @@ export function AdminCertificatesPanel() {
         </div>
 
         <div className="field">
-          <label>{t('admin.certImageLabel')}</label>
+          <label htmlFor="cert-image">{t('admin.certImageLabel')}</label>
           <input
+            id="cert-image"
             ref={fileInputRef}
             type="file"
             accept="image/jpeg,image/png,image/webp"

@@ -37,11 +37,15 @@ import { CookiePolicyPage } from './pages/CookiePolicyPage';
 import { LoginPage } from './pages/LoginPage';
 import { SignupPage } from './pages/SignupPage';
 import { VerifyEmailPage } from './pages/VerifyEmailPage';
-import { LandingPage } from './pages/LandingPage';
 
 // Every signed-in page loads on demand, so a visitor on the landing, login or signup pages doesn't
 // download them (the Quarry alone pulls in three.js, ~1 MB).
 const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
+// The landing page is for visitors only, so its animation code (gsap, the particle form) is not part of every other page's
+// download either; a visit that opens on it starts fetching it at once, alongside the app, so it shows no later than before.
+const loadLanding = () => import('./pages/LandingPage').then((m) => ({ default: m.LandingPage }));
+if (window.location.pathname === '/' || window.location.pathname === '/welcome') void loadLanding();
+const LandingPage = lazy(loadLanding);
 const ReelsPage = lazy(() => import('./pages/ReelsPage').then((m) => ({ default: m.ReelsPage })));
 const MapPage = lazy(() => import('./pages/MapPage').then((m) => ({ default: m.MapPage })));
 const WorksheetsPage = lazy(() => import('./pages/WorksheetsPage').then((m) => ({ default: m.WorksheetsPage })));
@@ -97,9 +101,30 @@ function PageviewTracker() {
 
 // Each public page gets its own browser-tab title and search snippet, so Google can tell the login page from
 // the signup page. The text is bilingual on purpose (not tied to the language toggle): Google reads the page in
-// the site's default language, and people search for "Anees login" as often as "تسجيل الدخول". Every other
-// page (the landing page and the signed-in app) keeps the plain site title "Anees".
+// the site's default language, and people search for "Anees login" as often as "تسجيل الدخول".
+// The landing page keeps the plain site title; the signed-in pages (APP_TITLES) are not in search results, so their tab
+// title is the page's name in the chosen language, which also tells a screen reader where a link has taken you.
 const SITE_TITLE = 'Anees | أنيس';
+const APP_TITLES: Record<string, string> = {
+  '/reels': 'nav.reels',
+  '/map': 'nav.map',
+  '/craft': 'nav.craft',
+  '/worksheets': 'nav.worksheets',
+  '/leaderboard': 'nav.leaderboard',
+  '/friends': 'nav.friends',
+  '/teacher/reels': 'nav.myReels',
+  '/profile': 'home.myProfile',
+  '/password': 'profile.changePassword',
+  '/admin': 'nav.adminDashboard',
+  '/admin/dashboard': 'nav.adminDashboard',
+  '/admin/users': 'nav.adminUsers',
+  '/admin/worksheets': 'nav.adminWorksheets',
+  '/admin/videos': 'nav.adminVideos',
+  '/admin/reports': 'nav.adminReports',
+  '/admin/certificates': 'nav.adminCertificates',
+  '/admin/teachers': 'nav.adminTeacherProofs',
+  '/admin/features': 'nav.adminFeatures',
+};
 const PAGE_META: Record<string, { title: string; description: string }> = {
   '/login': {
     title: 'Log in | تسجيل الدخول | Anees',
@@ -120,9 +145,11 @@ const SITE_ORIGIN = 'https://anees-qa.site';
 
 function PageMeta() {
   const { pathname } = useLocation();
+  const { t } = useLanguage();
   useEffect(() => {
     const meta = PAGE_META[pathname];
-    document.title = meta?.title ?? SITE_TITLE;
+    const other = pathname.startsWith('/profile/') ? decodeURIComponent(pathname.slice(9)) : APP_TITLES[pathname] && t(APP_TITLES[pathname]);
+    document.title = meta?.title ?? (other ? `${other} | ${t('auth.heroTitle')}` : SITE_TITLE);
     // Each public page names itself as the address Google should list (they all share one HTML shell, so without this the
     // login, sign-up and policy pages can look like copies of the home page); every other address points to the home page.
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
@@ -136,7 +163,7 @@ function PageMeta() {
     if (!tag) return;
     if (defaultDescription === null) defaultDescription = tag.content;
     tag.content = meta?.description || defaultDescription;
-  }, [pathname]);
+  }, [pathname, t]);
   return null;
 }
 
@@ -168,7 +195,14 @@ function ProtectedLayout() {
   const { siteOn, isOn } = useFeatures();
   if (loading) return <FullScreenLoader />;
   // A visitor who isn't signed in lands on the public landing page at "/"; any other private URL still goes to login.
-  if (!user) return pathname === '/' ? <LandingPage /> : <Navigate to="/login" replace />;
+  if (!user)
+    return pathname === '/' ? (
+      <Suspense fallback={<FullScreenLoader />}>
+        <LandingPage />
+      </Suspense>
+    ) : (
+      <Navigate to="/login" replace />
+    );
   // A Google sign-up has to give its name / school / grade (and a teacher's ID) before anything else.
   if (user.profileComplete === false) return <CompleteProfilePage />;
   // The admin has closed the whole site for this kind of account (maintenance): only the notice. An admin is never shut out.
@@ -321,7 +355,14 @@ export default function App() {
               <Route path="/privacy" element={<PrivacyPolicyPage />} />
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/cookies" element={<CookiePolicyPage />} />
-              <Route path="/welcome" element={<LandingPage />} />
+              <Route
+                path="/welcome"
+                element={
+                  <Suspense fallback={<FullScreenLoader />}>
+                    <LandingPage />
+                  </Suspense>
+                }
+              />
               {MapPreviewPage && (
                 <Route
                   path="/dev/map3d"

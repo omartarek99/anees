@@ -29,7 +29,7 @@ export function Avatar({ avatarKey, size = 48, photoUrl, square = false }: { ava
     overflow: 'hidden',
   } as const;
   if (photoUrl) {
-    return <img src={photoUrl} alt="" aria-hidden style={{ ...frame, objectFit: 'cover' }} />;
+    return <img src={photoUrl} alt="" aria-hidden loading="lazy" decoding="async" style={{ ...frame, objectFit: 'cover' }} />;
   }
   if (avatarKey === 'anonymous') {
     return (
@@ -54,6 +54,7 @@ export function Avatar({ avatarKey, size = 48, photoUrl, square = false }: { ava
       src={`/images/avatars/${pictureKey(avatarKey)}.webp`}
       alt=""
       aria-hidden
+      loading="lazy"
       draggable={false}
       decoding="async"
       style={{ ...frame, objectFit: 'cover', background: '#fff' }}

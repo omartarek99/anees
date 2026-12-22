@@ -86,7 +86,7 @@ function StudentProgress({ profile }: { profile: Profile | null }) {
           {cards.map((c) => (
             <article key={c.tone} className={`market-card stat-card-${c.tone}`}>
               <div className="market-pic">
-                <img src={c.src} alt="" />
+                <img src={c.src} alt="" loading="lazy" decoding="async" />
                 <span className="market-chip">{c.chip}</span>
               </div>
               <div className="market-owner">
@@ -145,7 +145,7 @@ function TeacherActions() {
         {cards.map((c) => (
           <article key={c.tone} className={`market-card stat-card-${c.tone}`}>
             <div className="market-pic">
-              <img src={c.src} alt="" />
+              <img src={c.src} alt="" loading="lazy" decoding="async" />
               <span className="market-chip">{t('home.teacherNew')}</span>
             </div>
             <div className="market-owner">
@@ -281,7 +281,7 @@ export function HomePage() {
               <span className="home-avatar-wait" style={{ width: pic, height: pic }} />
             )}
           </span>
-          {rank && <img className="home-frame" src={`/images/frames/${rank}.png`} alt="" decoding="async" />}
+          {rank && <img className="home-frame" src={`/images/frames/${rank}.webp`} alt="" decoding="async" />}
         </Link>
       </div>
 
@@ -303,7 +303,8 @@ export function HomePage() {
           </p>
         </div>
         <div className="home-hero-art">
-          <img className="home-hero-image" src="/images/home-hero.webp" width={1240} height={837} decoding="async" alt="" />
+          {/* the page's largest picture, fetched ahead of the cards (written lowercase: React 18 does not know fetchPriority yet) */}
+          <img className="home-hero-image" src="/images/home-hero.webp" width={1240} height={837} decoding="async" {...{ fetchpriority: 'high' }} alt="" />
         </div>
       </section>
 

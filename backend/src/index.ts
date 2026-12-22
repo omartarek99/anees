@@ -1,3 +1,4 @@
+import './lib/asyncErrors.js'; // first: before any router is built
 import compression from 'compression';
 import 'dotenv/config';
 import express from 'express';

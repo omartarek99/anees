@@ -28,12 +28,12 @@ export function WorksheetEditor({ draft, onChange }: { draft: EditQuestion[]; on
           <strong>{qi + 1}.</strong>
           <QFigure image={q.image} />
           <div className="field" style={{ margin: 0 }}>
-            <label>{t('worksheets.editQuestionEn')}</label>
-            <textarea dir="ltr" rows={2} maxLength={300} value={q.text} onChange={(e) => patch(qi, { text: e.target.value })} />
+            <label htmlFor={`we-${qi}-q`}>{t('worksheets.editQuestionEn')}</label>
+            <textarea id={`we-${qi}-q`} dir="ltr" rows={2} maxLength={300} value={q.text} onChange={(e) => patch(qi, { text: e.target.value })} />
           </div>
           <div className="field" style={{ margin: 0 }}>
-            <label>{t('worksheets.editQuestionAr')}</label>
-            <textarea dir="rtl" rows={2} maxLength={300} value={q.textAr} onChange={(e) => patch(qi, { textAr: e.target.value })} />
+            <label htmlFor={`we-${qi}-q-ar`}>{t('worksheets.editQuestionAr')}</label>
+            <textarea id={`we-${qi}-q-ar`} dir="rtl" rows={2} maxLength={300} value={q.textAr} onChange={(e) => patch(qi, { textAr: e.target.value })} />
           </div>
           <div className="stack" style={{ gap: 8 }}>
             {q.choices.map((_, ci) => (
@@ -62,12 +62,12 @@ export function WorksheetEditor({ draft, onChange }: { draft: EditQuestion[]; on
             ))}
           </div>
           <div className="field" style={{ margin: 0 }}>
-            <label>{t('worksheets.editExplanationEn')}</label>
-            <input dir="ltr" maxLength={500} value={q.explanation} onChange={(e) => patch(qi, { explanation: e.target.value })} />
+            <label htmlFor={`we-${qi}-why`}>{t('worksheets.editExplanationEn')}</label>
+            <input id={`we-${qi}-why`} dir="ltr" maxLength={500} value={q.explanation} onChange={(e) => patch(qi, { explanation: e.target.value })} />
           </div>
           <div className="field" style={{ margin: 0 }}>
-            <label>{t('worksheets.editExplanationAr')}</label>
-            <input dir="rtl" maxLength={500} value={q.explanationAr} onChange={(e) => patch(qi, { explanationAr: e.target.value })} />
+            <label htmlFor={`we-${qi}-why-ar`}>{t('worksheets.editExplanationAr')}</label>
+            <input id={`we-${qi}-why-ar`} dir="rtl" maxLength={500} value={q.explanationAr} onChange={(e) => patch(qi, { explanationAr: e.target.value })} />
           </div>
         </li>
       ))}

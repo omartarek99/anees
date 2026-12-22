@@ -65,8 +65,8 @@ export function ChallengeSetupModal({ friend, onClose }: { friend: { username: s
             {error && <div className="form-error-banner">{error}</div>}
 
             <div className="ch-field">
-              <label>{t('challenge.subject')}</label>
-              <div className="ch-pills">
+              <label id="ch-subject">{t('challenge.subject')}</label>
+              <div className="ch-pills" role="group" aria-labelledby="ch-subject">
                 {(['math', 'science'] as const).map((s) => (
                   <button key={s} type="button" className={`ch-pill${subject === s ? ' is-on' : ''}`} aria-pressed={subject === s} onClick={() => setSubject(s)}>
                     {s === 'math' ? '🧮' : '🔬'} {t(s === 'math' ? 'worksheets.math' : 'worksheets.science')}
@@ -76,8 +76,8 @@ export function ChallengeSetupModal({ friend, onClose }: { friend: { username: s
             </div>
 
             <div className="ch-field">
-              <label>{t('challenge.difficulty')}</label>
-              <div className="ch-pills">
+              <label id="ch-difficulty">{t('challenge.difficulty')}</label>
+              <div className="ch-pills" role="group" aria-labelledby="ch-difficulty">
                 {(['easy', 'medium', 'hard'] as const).map((d) => (
                   <button key={d} type="button" className={`ch-pill${difficulty === d ? ' is-on' : ''}`} aria-pressed={difficulty === d} onClick={() => setDifficulty(d)}>
                     {t(`worksheets.${d}`)}
@@ -87,8 +87,8 @@ export function ChallengeSetupModal({ friend, onClose }: { friend: { username: s
             </div>
 
             <div className="ch-field">
-              <label>{t('challenge.count')}</label>
-              <div className="ch-pills">
+              <label id="ch-count">{t('challenge.count')}</label>
+              <div className="ch-pills" role="group" aria-labelledby="ch-count">
                 {COUNTS.map((n) => (
                   <button key={n} type="button" className={`ch-pill${count === n ? ' is-on' : ''}`} aria-pressed={count === n} onClick={() => setCount(n)}>
                     {n}

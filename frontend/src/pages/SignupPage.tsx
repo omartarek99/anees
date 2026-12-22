@@ -185,13 +185,14 @@ export function SignupPage() {
         </AnimatePresence>
 
         <div className="field">
-          <label>{t('auth.iAmA')}</label>
-          <div style={{ display: 'flex', gap: 10 }}>
+          <label id="signup-role">{t('auth.iAmA')}</label>
+          <div role="group" aria-labelledby="signup-role" style={{ display: 'flex', gap: 10 }}>
             <button
               type="button"
               className={`btn ${role === 'student' ? 'btn-primary' : 'btn-secondary'}`}
               style={{ flex: 1 }}
               disabled={!studentOpen}
+              aria-pressed={role === 'student'}
               onClick={() => setRole('student')}
             >
               {t('auth.roleStudent')}
@@ -201,6 +202,7 @@ export function SignupPage() {
               className={`btn ${role === 'teacher' ? 'btn-primary' : 'btn-secondary'}`}
               style={{ flex: 1 }}
               disabled={!teacherOpen}
+              aria-pressed={role === 'teacher'}
               onClick={() => setRole('teacher')}
             >
               {t('auth.roleTeacher')}
