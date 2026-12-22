@@ -150,6 +150,8 @@ export function AdminPage() {
       {tab === 'reports' && <AdminReportsPanel gradeFilter={reportGrade} onGradeChange={setReportGrade} />}
       {tab === 'certificates' && <AdminCertificatesPanel />}
       {tab === 'teachers' && <AdminTeacherProofsPanel />}
+      {/* The features tab has no top bar (its own header fills the page); screen readers still get the page's name. */}
+      {tab === 'features' && <h1 className="sr-only">{t(TITLES.features.title)}</h1>}
       {tab === 'features' && <AdminFeaturesPanel />}
     </div>
   );

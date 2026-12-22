@@ -6,7 +6,7 @@ import { useLanguage } from '../lib/language-context';
 export function AuthShell({ title, subtitle, children, wide }: { title: string; subtitle: string; children: ReactNode; wide?: boolean }) {
   const { t } = useLanguage();
   return (
-    <div
+    <main
       className="auth-shell"
       style={{
         minHeight: '100vh',
@@ -59,6 +59,6 @@ export function AuthShell({ title, subtitle, children, wide }: { title: string; 
           </m.div>
         </div>
       </MotionConfig>
-    </div>
+    </main>
   );
 }

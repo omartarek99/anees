@@ -118,7 +118,7 @@ export function StoryPanel({ levels, barOnly = false }: { levels: readonly ApiLe
           </span>
           <em>{s('keysCount', { n: keys })}</em>
         </div>
-        <ul className="story-bag" aria-label={s('bag')}>
+        <ul className="story-bag" aria-label={s('bag')} tabIndex={0}>
           {MILESTONES.map((ms) => (
             <li key={ms.id} className={hasMilestone(levels, ms) ? 'is-owned' : undefined} title={itemName(ms)}>
               <span aria-hidden="true">{ms.icon}</span>

@@ -71,7 +71,7 @@ export function AdminLivePanel() {
   return (
     <div className="card">
       <div className="flex gap-sm" style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
-        <h3 style={{ fontSize: 16, margin: 0 }}>{t('admin.liveTitle')}</h3>
+        <h2 style={{ fontSize: 16, margin: 0 }}>{t('admin.liveTitle')}</h2>
         {data && (
           <span className="badge" title={data.online.people.map((p) => p.displayName).join('، ')}>
             <span aria-hidden style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: total > 0 ? '#4caf7d' : '#8a8a99', marginInlineEnd: 6 }} />

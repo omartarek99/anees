@@ -259,6 +259,19 @@ body {
   overflow-x: clip;
 }
 
+/* Read by screen readers, not shown: a page's name where the design has no visible title (the Reels feed). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 h1,
 h2,
 h3,
