@@ -10,7 +10,7 @@ export function LegalPageShell({ title, lastUpdated, children }: { title: string
   const navigate = useNavigate();
   const { key } = useLocation();
   return (
-    <div style={{ minHeight: '100vh', padding: '24px 16px 80px' }}>
+    <main style={{ minHeight: '100vh', padding: '24px 16px 80px' }}>
       <div style={{ maxWidth: 760, margin: '0 auto' }}>
         <div className="flex-between" style={{ marginBottom: 20 }}>
           {/* Back goes to wherever the reader came from (e.g. the signup form they were filling in);
@@ -37,7 +37,7 @@ export function LegalPageShell({ title, lastUpdated, children }: { title: string
           {children}
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 
