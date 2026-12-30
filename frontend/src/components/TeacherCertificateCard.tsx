@@ -39,7 +39,7 @@ export function TeacherCertificateCard() {
 
   return (
     <div className="card stack cert-card">
-      <h3 style={{ fontSize: 16, margin: 0 }}>{t('teacherCert.title')}</h3>
+      <h2 style={{ fontSize: 16, margin: 0 }}>{t('teacherCert.title')}</h2>
       <span className={`cert-status is-${status}`}>{t(`teacherCert.status_${status}`)}</span>
       <p style={{ margin: 0 }}>{t(status === 'pending' ? 'teacherCert.pendingBody' : 'teacherCert.body')}</p>
       {status === 'rejected' && note && (

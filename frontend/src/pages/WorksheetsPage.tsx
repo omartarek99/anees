@@ -506,7 +506,7 @@ export function WorksheetsPage() {
 
       {!isTeacher && !worksheet && received && received.length > 0 && (
         <div className="card stack">
-          <h3 style={{ fontSize: 16, margin: 0 }}>{t('worksheets.receivedTitle')}</h3>
+          <h2 style={{ fontSize: 16, margin: 0 }}>{t('worksheets.receivedTitle')}</h2>
           <ul className="stack" style={{ gap: 10, listStyle: 'none', margin: 0, padding: 0 }}>
             {received.map((w) =>
               sheetRow(
@@ -637,7 +637,7 @@ export function WorksheetsPage() {
 
       {isTeacher && sentList && (
         <div className="card stack">
-          <h3 style={{ fontSize: 16, margin: 0 }}>{t('worksheets.sentTitle')}</h3>
+          <h2 style={{ fontSize: 16, margin: 0 }}>{t('worksheets.sentTitle')}</h2>
           {sentList.length === 0 ? (
             <p className="muted" style={{ margin: 0 }}>{t('worksheets.sentEmpty')}</p>
           ) : (

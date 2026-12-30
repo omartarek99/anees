@@ -435,7 +435,7 @@ export function ProfilePage() {
 
       <div className="card stack" style={{ gap: 6 }}>
         <div className="flex-between" style={{ alignItems: 'center' }}>
-          <h3 style={{ fontSize: 16, margin: 0 }}>{t('profile.bio')}</h3>
+          <h2 style={{ fontSize: 16, margin: 0 }}>{t('profile.bio')}</h2>
           {isOwnProfile && !editingBio && (
             <button type="button" className="pen-btn" aria-label={t('common.change')} title={t('common.change')} onClick={() => setEditingBio(true)}>
               <RiPencilLine size={16} />
@@ -490,7 +490,7 @@ export function ProfilePage() {
 
       {profile.certificates.length > 0 && (
         <div className="card stack">
-          <h3 style={{ fontSize: 16 }}>{t('profile.certificates')}</h3>
+          <h2 style={{ fontSize: 16 }}>{t('profile.certificates')}</h2>
           <div className="grid-cards" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
             {profile.certificates.map((cert) => (
               <div key={cert.id} className="card stack" style={{ gap: 6, padding: 14 }}>
@@ -542,7 +542,7 @@ export function ProfilePage() {
 
       {profile.role === 'teacher' && (
         <div className="card stack">
-          <h3 style={{ fontSize: 16 }}>{t('profile.videos')}</h3>
+          <h2 style={{ fontSize: 16 }}>{t('profile.videos')}</h2>
           {!profile.videos || profile.videos.length === 0 ? (
             <p className="muted">{t('profile.noVideosYet')}</p>
           ) : (

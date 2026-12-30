@@ -164,7 +164,8 @@ function WatchTimeTable({ roleFilter, gradeFilter }: { roleFilter: 'student' | '
       {users && users.length === 0 && <p className="muted">{t(query ? 'admin.usageSearchNone' : 'admin.watchTimeEmpty')}</p>}
 
       {users && users.length > 0 && (
-        <div style={{ overflowX: 'auto' }}>
+        // scrolls sideways on a phone: focusable and named, so it can be scrolled from the keyboard
+        <div style={{ overflowX: 'auto' }} tabIndex={0} role="region" aria-label={isTeacher ? t('admin.watchTimeTeachersSection') : t('admin.watchTimeStudentsSection')}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
             <thead>
               <tr style={{ textAlign: 'start' }}>
@@ -242,7 +243,7 @@ function AnalyticsSummaryCard() {
   return (
     <>
       <div className="card">
-        <h3 style={{ fontSize: 16, marginBottom: 12 }}>{t('admin.analyticsTitle')}</h3>
+        <h2 style={{ fontSize: 16, marginBottom: 12 }}>{t('admin.analyticsTitle')}</h2>
         <div className="grid-cards" style={{ marginBottom: 16 }}>
           <div className="stat-card stat-card-blue">
             <div className="stat-card-label">{t('admin.analyticsTotalViewsLabel')}</div>

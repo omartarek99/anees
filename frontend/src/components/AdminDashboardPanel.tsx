@@ -247,7 +247,8 @@ export function AdminDashboardPanel({ days }: { days: DashboardPeriod }) {
             to="/admin/users"
             moreLabel={t("admin.dashOpenUsers")}
           />
-          <div className="dash-table-wrap">
+          {/* scrolls sideways on a phone: focusable and named, so it can be scrolled from the keyboard */}
+          <div className="dash-table-wrap" tabIndex={0} role="region" aria-label={t("admin.dashNewestTitle")}>
             <table className="dash-table">
               <thead>
                 <tr>

@@ -14,7 +14,8 @@ function CookieTable({ lang }: { lang: 'en' | 'ar' }) {
   const head = TABLE_HEAD[lang];
   const row = TABLE_ROW[lang];
   return (
-    <div style={{ overflowX: 'auto', marginBottom: 8 }}>
+    // Scrolls sideways on a phone: focusable and named, so it can be scrolled from the keyboard.
+    <div style={{ overflowX: 'auto', marginBottom: 8 }} tabIndex={0} role="region" aria-label={lang === 'ar' ? 'جدول ملفات تعريف الارتباط' : 'Cookie table'}>
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
         <thead>
           <tr>

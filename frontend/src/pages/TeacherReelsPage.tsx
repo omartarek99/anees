@@ -39,7 +39,7 @@ function TeacherWatchReport() {
 
   return (
     <div className="card">
-      <h3 style={{ fontSize: 16, marginBottom: 12 }}>{t('teacherReels.watchReportTitle')}</h3>
+      <h2 style={{ fontSize: 16, marginBottom: 12 }}>{t('teacherReels.watchReportTitle')}</h2>
       {stats.length === 0 && <p className="muted">{t('teacherReels.watchReportEmpty')}</p>}
       <div className="stack" style={{ gap: 10 }}>
         {stats.map((r) => (
@@ -175,7 +175,7 @@ export function TeacherReelsPage() {
       {user?.teacherCertStatus === 'approved' && (
         <>
           <div className="card">
-            <h3 style={{ fontSize: 16, marginBottom: 12 }}>{t('teacherReels.myReelsTitle')}</h3>
+            <h2 style={{ fontSize: 16, marginBottom: 12 }}>{t('teacherReels.myReelsTitle')}</h2>
             {loadError && <div className="form-error-banner">{loadError}</div>}
             {!reels && !loadError && (
               <Skeleton rows={3} />

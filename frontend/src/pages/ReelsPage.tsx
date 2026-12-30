@@ -329,7 +329,8 @@ export function ReelsPage() {
   if (allSlides.length === 0) {
     return (
       <div className="empty-state card stack" style={{ maxWidth: 520, margin: '40px auto' }}>
-        <h1 style={{ fontSize: '1.5em' }}>{t('reels.emptyTitle')}</h1>
+        <h1 className="sr-only">{t('nav.reels')}</h1>
+        <h2>{t('reels.emptyTitle')}</h2>
         <p>{t(isStudent ? 'reels.emptyBody' : 'reels.emptyBodyTeacher')}</p>
         <div className="flex-center gap-md" style={{ flexWrap: 'wrap' }}>
           {isStudent ? (
@@ -359,6 +360,7 @@ export function ReelsPage() {
     // gets to use the full viewport height for the frame below, TikTok-style, instead of
     // sitting in a shorter box with a lot of dead space above and below it.
     <div className="reels-bleed">
+      {/* The feed has no visible title (the video fills the frame); screen readers still get the page's name. */}
       <h1 className="sr-only">{t('nav.reels')}</h1>
       {/* `direction: ltr` here keeps the action rail on the physical right of the frame in both
           languages (matching TikTok, which never mirrors its action rail for RTL) — the inner

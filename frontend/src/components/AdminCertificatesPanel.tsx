@@ -132,7 +132,7 @@ export function AdminCertificatesPanel() {
     <div className="stack" style={{ gap: 20 }}>
       <div className="card stack">
         <div>
-          <h3 style={{ fontSize: 16, margin: 0 }}>{t('admin.certIssueTitle')}</h3>
+          <h2 style={{ fontSize: 16, margin: 0 }}>{t('admin.certIssueTitle')}</h2>
           <p className="muted" style={{ fontSize: 13, margin: '4px 0 0' }}>
             {t('admin.certIssueSubtitle')}
           </p>
@@ -253,7 +253,7 @@ export function AdminCertificatesPanel() {
 
       <div className="card stack">
         <div>
-          <h3 style={{ fontSize: 16, margin: 0 }}>{t('admin.certSentTitle')}</h3>
+          <h2 style={{ fontSize: 16, margin: 0 }}>{t('admin.certSentTitle')}</h2>
           <p className="muted" style={{ fontSize: 13, margin: '4px 0 0' }}>
             {t('admin.certSentSubtitle')}
           </p>

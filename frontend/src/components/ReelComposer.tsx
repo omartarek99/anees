@@ -335,11 +335,13 @@ export function ReelComposer({ editId, onSaved, onCancel, bare = false }: { edit
   }
 
   const Wrapper = bare ? 'div' : 'div';
+  // its own section on the teacher's page (under the page title), a sub-section where the admin panel embeds it (bare)
+  const Heading = bare ? 'h3' : 'h2';
   return (
     <Wrapper className={bare ? undefined : 'card'}>
-      <h3 style={{ fontSize: 16, marginBottom: 12 }}>
+      <Heading style={{ fontSize: 16, marginBottom: 12 }}>
         {currentId ? t('teacherReels.editTitle') : t('teacherReels.composerTitle')}
-      </h3>
+      </Heading>
       {optionsError && <div className="form-error-banner">{optionsError}</div>}
         <form ref={formRef} onSubmit={handleSubmit} noValidate>
           {formError && (
