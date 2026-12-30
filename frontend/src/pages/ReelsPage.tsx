@@ -47,6 +47,7 @@ import { pickText } from '../lib/i18n';
 import { ReelSlide, type ReelSlideData, type ReelSlideControls } from '../components/ReelSlide';
 import { ReelActionRail } from '../components/ReelActionRail';
 import { PointsInfoModal } from '../components/PointsInfoModal';
+import { MathPlaylistBrowser, type MathView, type PlayItem } from '../components/MathPlaylistBrowser';
 
 // One flattened entry per reel, exactly as GET /reels/feed returns it — a level can have
 // several reels (the seeded lesson plus any teacher ones), and grade-based teacher reels
@@ -58,7 +59,7 @@ type FlatReelEntry = {
   subject: { key: string; name: string; nameAr?: string | null; icon: string };
   grade: number | null;
   /** where the video sits in the books (backend lib/questionBank.ts curriculumPlace): its unit (skill area), lesson and book order; null when unknown */
-  place: { unit: string; lesson: string; order: number } | null;
+  place: { unit: string; lesson: string; order: number; term: number; code: string | null } | null;
   reel: {
     id: number;
     title: string;
@@ -205,12 +206,20 @@ export function ReelsPage() {
   // For you: every lesson in a random order (the server's). A playlist: one subject and one grade, in curriculum order (unit, then lesson).
   const [tab, setTab] = useState<Tab>('forYou');
   const [lastPlaylist, setLastPlaylist] = useState<Tab>('math');
+  // Maths for grade 5 opens as lists (terms, units, lessons: MathPlaylistBrowser); a tapped video plays its unit's (or list's) videos here.
+  const [mathView, setMathView] = useState<MathView>({ kind: 'units' });
+  const [playing, setPlaying] = useState<{ id: number; items: PlayItem[] } | null>(null);
   const pickTab = (next: Tab) => {
     if (next === tab) return;
     if (next !== 'forYou') setLastPlaylist(next);
     setTab(next);
+    setPlaying(null);
     setActiveIndex(0);
   };
+  const playFromList = useCallback((items: PlayItem[], startIndex: number) => {
+    setPlaying((p) => ({ id: (p?.id ?? 0) + 1, items }));
+    setActiveIndex(startIndex);
+  }, []);
 
   const allSlides: ReelSlideData[] = useMemo(
     () =>
@@ -242,7 +251,7 @@ export function ReelsPage() {
   );
   // A playlist is one subject in curriculum order. A student sees only the videos of their own grade (For you shows every grade); a teacher, or an account
   // with no grade, sees every grade, the lowest first.
-  const slides = useMemo(() => {
+  const playlistSlides = useMemo(() => {
     if (tab === 'forYou') return allSlides;
     return allSlides
       .filter((s) => s.subjectKey === tab && (!isStudent || !user?.grade || s.grade === user.grade))
@@ -253,6 +262,25 @@ export function ReelsPage() {
       })
       .sort((a, b) => (a.grade ?? Infinity) - (b.grade ?? Infinity) || (a.place?.order ?? Infinity) - (b.place?.order ?? Infinity) || a.title.localeCompare(b.title));
   }, [allSlides, tab, t, isStudent, user?.grade]);
+  // A student of another grade keeps the plain maths playlist; grade 5 students, teachers and admins get the lists.
+  const mathBrowse = tab === 'math' && (!isStudent || !user?.grade || user.grade === 5);
+  const slides = useMemo(() => {
+    if (!mathBrowse) return playlistSlides;
+    if (!playing) return [];
+    const byId = new Map(playlistSlides.map((s) => [s.reelId, s]));
+    return playing.items.flatMap((it) => {
+      const s = byId.get(it.reelId);
+      return s ? [{ ...s, placeLabel: it.label ?? s.placeLabel }] : [];
+    });
+  }, [mathBrowse, playing, playlistSlides]);
+  // the lists show until a video is picked (and again if every picked video turned out broken)
+  const showMathLists = mathBrowse && slides.length === 0;
+  const backName =
+    mathView.kind === 'unit'
+      ? t('reels.unitLabel', { number: String(mathView.number) })
+      : mathView.kind === 'list'
+        ? t(mathView.which === 'firstTerm' ? 'reels.firstTerm' : 'reels.otherGrades')
+        : t('reels.allUnits');
 
   // Swiper's own `loop` mode gives us the endless-feed behavior for free (it clones slides
   // internally for seamless wraparound) — no need to manually duplicate laps of data.
@@ -389,13 +417,20 @@ export function ReelsPage() {
             ))}
           </div>
         )}
+        {mathBrowse && !showMathLists && (
+          <button type="button" className="reels-back" onClick={() => setPlaying(null)}>
+            <span aria-hidden="true">{dir === 'rtl' ? '›' : '‹'}</span> {t('reels.backTo', { name: backName })}
+          </button>
+        )}
         </div>
         <div className="reels-screen">
-        {slides.length === 0 ? (
+        {showMathLists ? (
+          <MathPlaylistBrowser videos={playlistSlides} view={mathView} onView={setMathView} onPlay={playFromList} />
+        ) : slides.length === 0 ? (
           <div className="reels-playlist-empty">{t('reels.playlistEmpty')}</div>
         ) : (
         <Swiper
-          key={`${tab}-${slides.length}`}
+          key={`${tab}-${playing?.id ?? 0}-${slides.length}`}
           direction="vertical"
           speed={380}
           threshold={4}

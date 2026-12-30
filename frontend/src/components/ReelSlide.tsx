@@ -22,7 +22,7 @@ export type ReelSlideData = {
   subjectKey: string;
   subjectName: string;
   grade?: number | null;
-  place?: { unit: string; lesson: string; order: number } | null;
+  place?: { unit: string; lesson: string; order: number; term?: number; code?: string | null } | null;
   /** in a playlist: the video's unit and lesson, shown in place of the badge */
   placeLabel?: string;
   // Only set for teacher-authored reels (null for seeded curriculum content, which has

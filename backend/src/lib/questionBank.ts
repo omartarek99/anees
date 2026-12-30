@@ -131,13 +131,25 @@ function scoreLessons(pool: BankLesson[], query: string): { lesson: BankLesson; 
 // Where a video sits in the curriculum, for the Reels playlists (routes/reels.ts): the bank lesson its title and text match best by word overlap
 // (no AI call), as its unit (the skill area, e.g. fractions), the lesson's title and the lesson's place in the books (term, then book order).
 // Null for a subject the bank does not cover or a video that matches no lesson well. Kept per text: the feed asks on every load.
-const placeCache = new Map<string, { unit: string; lesson: string; order: number } | null>();
+// term: 1 or 2; code: the lesson's number in the books ("7-3"), from the bank heading "الدرس 7-3: ..." (null if it has none).
+const placeCache = new Map<string, { unit: string; lesson: string; order: number; term: number; code: string | null } | null>();
 export function curriculumPlace(subject: string, grade: number | null, text: string) {
   if (subject !== 'math' && subject !== 'science') return null;
   const key = `${subject}|${grade}|${text}`;
   if (!placeCache.has(key)) {
     const best = scoreLessons(lessonsFor(subject, grade), text)[0];
-    placeCache.set(key, best && best.score >= 0.4 ? { unit: best.lesson.unit, lesson: best.lesson.title, order: loadBank().indexOf(best.lesson) } : null);
+    placeCache.set(
+      key,
+      best && best.score >= 0.4
+        ? {
+            unit: best.lesson.unit,
+            lesson: best.lesson.title,
+            order: loadBank().indexOf(best.lesson),
+            term: best.lesson.term,
+            code: /(\d+-\d+)/.exec(best.lesson.title)?.[1] ?? null,
+          }
+        : null
+    );
   }
   return placeCache.get(key)!;
 }

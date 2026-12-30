@@ -3008,6 +3008,184 @@ html {
   text-align: center;
   font-size: 15px;
 }
+.reels-stage:has(.reels-back) {
+  --reel-badge-top: 110px;
+}
+/* "Back to Unit 7": over the video while a maths list plays, under the playlist names */
+.reels-back {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+/* Maths (grade 5): terms, units and lessons (components/MathPlaylistBrowser.tsx), in the frame where the video plays */
+.math-browser {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 92px 14px 28px;
+  background: #0b0b0f;
+  color: #fff;
+  scrollbar-width: thin;
+}
+.math-title {
+  margin: 0 0 4px;
+  font-size: 19px;
+  line-height: 1.3;
+  outline: none;
+}
+.math-term {
+  margin: 20px 0 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gold);
+}
+.math-units,
+.math-lessons {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.math-card {
+  display: grid;
+  gap: 3px;
+  inline-size: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.math-card:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.math-kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold);
+}
+.math-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.math-card-meta,
+.math-progress-text,
+.math-sub {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.72);
+}
+.math-progress-text {
+  margin: 0 0 14px;
+}
+.math-bar {
+  display: block;
+  block-size: 4px;
+  margin-top: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.math-bar > span {
+  display: block;
+  block-size: 100%;
+  background: var(--gold);
+}
+.math-lesson {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.math-lesson.is-waiting {
+  background: rgba(255, 255, 255, 0.03);
+}
+.math-lesson-head {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.math-code {
+  flex: none;
+  min-inline-size: 2.6em;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.math-play {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  inline-size: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font: inherit;
+  font-size: 13.5px;
+  text-align: start;
+  cursor: pointer;
+}
+.math-play:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.math-play-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #1b1405;
+  font-size: 10px;
+}
+.math-soon {
+  margin: 0;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.6);
+}
+.math-back {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: rgba(255, 255, 255, 0.85);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.math-card:focus-visible,
+.math-play:focus-visible,
+.math-back:focus-visible,
+.reels-back:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
 @supports (height: 100dvh) {
   .reels-frame-row {
     height: 100dvh;
