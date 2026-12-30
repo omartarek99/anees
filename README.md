@@ -1,7 +1,8 @@
 <div align="center">
   <img src="frontend/public/icons/icon-512.png" width="96" height="96" alt="Anees logo" />
   <h1>Anees 🦅</h1>
-  <p><strong>A Qatari-themed learning platform for students, covering every subject</strong></p>
+  <p><strong>Video lessons and quizzes for students in Qatar, in Arabic and English</strong></p>
+  <p><a href="https://anees-qa.site/en">anees-qa.site</a></p>
 </div>
 
 Students watch short lesson "reels" in a TikTok-style, full-screen vertical swipe feed, answer quizzes to earn XP, climb a 50-level 2D adventure map, defeat Guardian bosses every 5 levels, generate difficulty-tiered practice worksheets, add friends, and dig/build/craft in a Minecraft-style survival mini-game (the Quarry). Teachers get the same account as a student, plus the ability to author their own video lessons. Admins get a dedicated dashboard to manage every account on the platform. Fully bilingual (Arabic/English, RTL-aware) with a light and dark theme.
@@ -62,13 +63,9 @@ Open **http://localhost:5190**.
 
 ### Seed accounts
 
-One account of each role is always seeded, so every account type is testable immediately:
-
-| Username | Password | Role |
-|---|---|---|
-| `dev_student` | `devpass123` | Student |
-| `dev_teacher` | `teachpass123` | Teacher |
-| `dev_admin` | `adminpass123` | Admin |
+One account of each role is seeded on your own machine, so every account type is testable immediately: `dev_student` (student),
+`dev_teacher` (teacher) and `dev_admin` (admin). Their local passwords are in `backend/src/db/seed.ts`. They work only in local
+development: the live site turns them off (`NODE_ENV=production` without `ALLOW_DEV_ACCOUNTS=1`).
 
 A handful of demo students (Rashid, Khalid, Hamad, Abdulaziz, Nasser, Jassim) are also pre-loaded so the Leaderboard and Friends features have something to show immediately. These are display-only "seed" accounts (`is_seed = 1`) and can't log in themselves.
 

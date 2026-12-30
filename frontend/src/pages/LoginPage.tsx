@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../lib/auth-context';
 import { ApiError } from '../lib/api';
 import { useLanguage } from '../lib/language-context';
+import { localePath } from '../lib/locale';
 import { translateApiError } from '../lib/i18n';
 import { AuthShell } from '../components/AuthShell';
 import { OtpVerifyForm } from '../components/OtpVerifyForm';
@@ -96,7 +97,7 @@ export function LoginPage() {
         </div>
         <p className="text-center muted" style={{ marginTop: 18 }}>
           <a
-            href="/login"
+            href={localePath('/login', lang)}
             onClick={(e) => {
               e.preventDefault();
               setGoogleToken(null);
@@ -115,7 +116,7 @@ export function LoginPage() {
         <OtpVerifyForm idToken="" onVerify={(code) => loginWithAdminCode(adminTicket, code)} />
         <p className="text-center muted" style={{ marginTop: 18 }}>
           <a
-            href="/login"
+            href={localePath('/login', lang)}
             onClick={(e) => {
               e.preventDefault();
               setAdminTicket(null);
@@ -134,7 +135,7 @@ export function LoginPage() {
         <OtpVerifyForm idToken={otpToken} />
         <p className="text-center muted" style={{ marginTop: 18 }}>
           <a
-            href="/login"
+            href={localePath('/login', lang)}
             onClick={(e) => {
               e.preventDefault();
               setOtpToken(null);
@@ -203,7 +204,7 @@ export function LoginPage() {
       </div>
       <GoogleSignInButton label={t('auth.googleLogin')} onNeedsRole={setGoogleToken} onError={setError} />
       <p className="text-center muted" style={{ marginTop: 18 }}>
-        {t('auth.newHere')} <Link to="/signup">{t('auth.createAccount')}</Link>
+        {t('auth.newHere')} <Link to={localePath('/signup', lang)}>{t('auth.createAccount')}</Link>
       </p>
     </AuthShell>
   );

@@ -30,7 +30,7 @@ export function AppDownloadSection() {
   return (
     <section className="landing-app" id="app" aria-label={t('landing.appTag')}>
       <div className="landing-app-inner">
-        <img className="landing-app-logo" src="/icons/logo-mark.png" alt="" width={112} height={112} loading="lazy" decoding="async" />
+        <img className="landing-app-logo" src="/icons/logo-mark.webp" alt="" width={112} height={112} loading="lazy" decoding="async" />
         <div className="landing-app-copy">
           <p className="landing-tag">{t('landing.appTag')}</p>
           <div className="landing-store-row">

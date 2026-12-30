@@ -112,7 +112,7 @@ export function IntroSplash() {
           </div>
         </div>
         <div className="intro-logo">
-          <img src="/icons/logo-mark.png" alt="" width={220} height={220} decoding="async" />
+          <img src="/icons/logo-mark.webp" alt="" width={220} height={220} decoding="async" />
           <span className="intro-gloss" />
         </div>
       </div>

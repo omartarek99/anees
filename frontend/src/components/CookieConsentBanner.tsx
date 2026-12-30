@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../lib/language-context';
+import { localePath } from '../lib/locale';
 import { getConsent, setConsent } from '../lib/cookie-consent';
 import { trackPageview } from '../lib/analytics';
 
@@ -18,7 +19,7 @@ import { trackPageview } from '../lib/analytics';
  * A CSS-only entrance and an instant dismiss sidesteps it entirely -- fine for a bar that
  * disappears once, for good. */
 export function CookieConsentBanner() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { pathname } = useLocation();
   const [choice, setChoice] = useState(getConsent);
 
@@ -36,7 +37,7 @@ export function CookieConsentBanner() {
   return (
     <div className="cookie-consent-banner" role="region" aria-label={t('cookieConsent.title')}>
       <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5 }}>
-        {t('cookieConsent.body')} <Link to="/cookies">{t('legal.cookies')}</Link>
+        {t('cookieConsent.body')} <Link to={localePath('/cookies', lang)}>{t('legal.cookies')}</Link>
       </p>
       <div className="flex gap-sm" style={{ flexShrink: 0 }}>
         <button type="button" className="btn btn-secondary" onClick={() => choose('declined')}>

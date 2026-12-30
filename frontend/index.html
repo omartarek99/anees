@@ -11,24 +11,20 @@
     <meta name="apple-mobile-web-app-title" content="Anees" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="format-detection" content="telephone=no" />
-    <title>Anees | أنيس</title>
-    <!-- Search / sharing. The site address below (https://anees-qa.site) is also in public/robots.txt and
-         public/sitemap.xml -- change all three together if the site moves to its own domain. -->
-    <meta
-      name="description"
-      content="أنيس (أنيس التعليمية، Anees Education): منصة تعليمية قطرية ممتعة لتعلّم جميع المواد بدروس الفيديو والاختبارات والمكافآت. Anees: a fun Qatari learning platform covering all subjects, with video lessons, quizzes and rewards."
-    />
+    <title>أنيس | دروس فيديو واختبارات لطلاب قطر</title>
+    <!-- Search / sharing. Each public page gets its own title, description, canonical address and language links at build time
+         (scripts/prerender.mjs, from src/lib/seo.ts); the values here are the Arabic home page's. The site address
+         (https://anees-qa.site) is also in public/robots.txt, public/sitemap.xml and the prerender script: change them together if the site moves.
+         HTML comments are removed from the built pages (vite.config.ts). -->
+    <meta name="description" content="دروس فيديو قصيرة من معلمين حقيقيين، واختبار بعد كل درس، وخريطة مغامرات عبر قطر. بالعربية والإنجليزية، للطلاب والمعلمين." />
     <meta name="google-site-verification" content="BtVksEmCn9OMtcy00Tw3r33stzRQPNlpGtbMAM4hY7o" />
     <meta name="google-site-verification" content="lUgDP46vOrPKsKBnGCrRkTwO-SuhIzKVPlTFy0F-m7M" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://anees-qa.site/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Anees" />
-    <meta property="og:title" content="Anees | أنيس" />
-    <meta
-      property="og:description"
-      content="منصة تعليمية قطرية ممتعة لتعلّم جميع المواد. A fun Qatari learning platform covering all subjects."
-    />
+    <meta property="og:title" content="أنيس | دروس فيديو واختبارات لطلاب قطر" />
+    <meta property="og:description" content="دروس فيديو قصيرة من معلمين حقيقيين، واختبار بعد كل درس، وخريطة مغامرات عبر قطر. بالعربية والإنجليزية، للطلاب والمعلمين." />
     <meta property="og:url" content="https://anees-qa.site/" />
     <meta property="og:image" content="https://anees-qa.site/icons/icon-512.png" />
     <meta property="og:image:type" content="image/png" />
@@ -38,9 +34,10 @@
     <meta property="og:locale" content="ar_QA" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Anees | أنيس" />
+    <meta name="twitter:title" content="أنيس | دروس فيديو واختبارات لطلاب قطر" />
     <meta name="twitter:image" content="https://anees-qa.site/icons/icon-512.png" />
-    <!-- The name Google shows for the site in search results is "Anees" (WebSite name + og:site_name). -->
+    <!-- Who runs the site, for search engines and AI: one name and one description everywhere (the same words as the pages and
+         the profiles linked in sameAs). The name Google shows for the site is "Anees" (WebSite name + og:site_name). -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -49,22 +46,23 @@
             "@type": "WebSite",
             "@id": "https://anees-qa.site/#website",
             "name": "Anees",
-            "alternateName": ["أنيس", "أنيس التعليمية", "انيس", "انيس التعليمية", "منصة أنيس", "Anees Education", "Aneez", "Anis"],
+            "alternateName": ["أنيس", "أنيس التعليمية", "Anees Education"],
             "url": "https://anees-qa.site/",
             "inLanguage": ["ar", "en"],
-            "description": "A fun Qatari learning platform covering all subjects, with video lessons, quizzes and rewards.",
+            "description": "Bilingual learning platform for students in Qatar",
             "publisher": { "@id": "https://anees-qa.site/#organization" }
           },
           {
             "@type": "EducationalOrganization",
             "@id": "https://anees-qa.site/#organization",
             "name": "Anees",
-            "alternateName": ["أنيس", "أنيس التعليمية", "انيس", "انيس التعليمية", "منصة أنيس", "Anees Education", "Aneez", "Anis"],
+            "alternateName": ["أنيس", "أنيس التعليمية", "Anees Education"],
+            "description": "Bilingual learning platform for students in Qatar",
             "url": "https://anees-qa.site/",
             "logo": "https://anees-qa.site/icons/icon-512.png",
-            "description": "أنيس منصة تعليمية قطرية ممتعة لتعلّم جميع المواد بدروس الفيديو والاختبارات والمكافآت.",
+            "email": "info@anees-qa.site",
             "areaServed": { "@type": "Country", "name": "Qatar" },
-            "email": "info@anees-qa.site"
+            "sameAs": ["https://www.instagram.com/anees.education/"]
           }
         ]
       }
@@ -77,68 +75,34 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=3" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=2" />
     <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png?v=2" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Set the language, direction and colour theme BEFORE the first draw, exactly as the app does it later (lib/language-context.tsx and
-         lib/theme-context.tsx: the saved choice, else Arabic and dark). Without this the first draw is English / left-to-right / no theme,
-         and about 100 ms later the app switches to Arabic / right-to-left / dark, so the heading font, the direction and every line of text change and the
-         whole page jumps (layout shift 0.2-0.3 on a computer). -->
+         lib/theme-context.tsx). A public page's language is in its address (data-page-lang, set by scripts/prerender.mjs); every other page
+         takes the saved choice, else Arabic; the theme is the saved choice, else dark. Without this the first draw is in the wrong language
+         and direction and the whole page jumps about 100 ms later. Editing this script changes its hash: the build then prints the new
+         one to put in vercel.json (Content-Security-Policy). -->
     <script>
       (function () {
         var d = document.documentElement;
-        var lang = 'ar';
+        var lang = d.getAttribute('data-page-lang');
         var theme = '';
         try {
           var l = localStorage.getItem('anees_lang');
-          if (l === 'en' || l === 'ar') lang = l;
+          if (!lang && (l === 'en' || l === 'ar')) lang = l;
           var t = localStorage.getItem('anees_theme_choice');
           if (t === 'light' || t === 'dark') theme = t;
         } catch (e) {}
-        if (!theme) theme = 'dark'; // dark unless the person chose light
-        d.lang = lang;
-        d.dir = lang === 'ar' ? 'rtl' : 'ltr';
-        d.dataset.theme = theme;
+        d.lang = lang || 'ar';
+        d.dir = d.lang === 'ar' ? 'rtl' : 'ltr';
+        d.dataset.theme = theme || 'dark';
       })();
     </script>
-    <!-- Start downloading the font files of the person's language now, in parallel with the app, so they have arrived by the time the first text is drawn
-         (otherwise the headline is drawn in a fallback font and re-wraps when the real font arrives). These are the files Google's stylesheet below points to for
-         the Latin / Arabic ranges; if Google ever renames them the preloads simply do nothing and the page behaves as before. -->
-    <script>
-      (function () {
-        var g = 'https://fonts.gstatic.com/s/';
-        var files =
-          document.documentElement.lang === 'ar'
-            ? [
-                'notosansarabic/v33/nwpCtLGrOAZMl5nJ_wfgRg3DrWFZWsnVBJ_sS6tlqHHFlj4wv4r4xA.woff2',
-                'notosansarabic/v33/nwpCtLGrOAZMl5nJ_wfgRg3DrWFZWsnVBJ_sS6tlqHHFlj41v4o.woff2',
-                'almarai/v19/tssoApxBaigK_hnnS-agtnqWo572.woff2',
-                'almarai/v19/tssoApxBaigK_hnnS_qjtnqWo572.woff2',
-              ]
-            : [
-                'playfairdisplay/v40/nuFiD-vYSZviVYUb_rj3ij__anPXDTzYgA.woff2',
-                'poppins/v24/pxiEyp8kv8JHgFVrJJfecg.woff2',
-                'poppins/v24/pxiByp8kv8JHgFVrLEj6Z1xlFQ.woff2',
-                'poppins/v24/pxiByp8kv8JHgFVrLCz7Z1xlFQ.woff2',
-              ];
-        for (var i = 0; i < files.length; i++) {
-          var l = document.createElement('link');
-          l.rel = 'preload';
-          l.as = 'font';
-          l.type = 'font/woff2';
-          l.crossOrigin = 'anonymous';
-          l.href = g + files[i];
-          document.head.appendChild(l);
-        }
-      })();
-    </script>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Noto+Sans+Arabic:wght@100..900&family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700;800;900&display=swap" />
     <style>
       .boot-splash { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px; text-align: center; font-family: 'Almarai', 'Poppins', system-ui, sans-serif; background: #1d0a14; color: #f6e9ee; }
-      .boot-splash h1 { margin: 4px 0 0; font-size: 28px; }
-      .boot-splash p { margin: 0; max-width: 560px; line-height: 1.7; font-size: 15px; opacity: 0.9; }
-      .boot-splash nav { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 8px; }
-      .boot-splash a { color: #f0c96a; font-size: 14px; }
+      .boot-splash p { margin: 4px 0 0; font-size: 28px; font-weight: 700; }
+      .prerendered { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     </style>
+    <!-- Without scripts, the page's own text (see #root below) is shown in place of the splash. -->
+    <noscript><style>.boot-splash { display: none; } .prerendered { position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; white-space: normal; }</style></noscript>
     <!-- The server sleeps after a while without visitors and takes ~30s to wake: ask it to start the moment the page opens, in parallel with downloading the app. -->
     <script>
       try {
@@ -148,19 +112,14 @@
   </head>
   <body>
     <div id="root">
-      <!-- Shown for a moment while the app loads, and the only thing a crawler that does not run scripts sees. React replaces it. -->
-      <main class="boot-splash">
-        <img src="/icons/logo-mark.png" alt="Anees" width="96" height="96" />
-        <h1>Anees | أنيس</h1>
-        <p lang="ar" dir="rtl">أنيس، أو منصة أنيس التعليمية، منصة قطرية ممتعة لتعلّم جميع المواد بدروس الفيديو والاختبارات والمكافآت، مع خريطة مغامرات وأوراق عمل وأسئلة تدريبية.</p>
-        <p lang="en" dir="ltr">Anees (Anees Education) is a fun Qatari learning platform for all subjects: video lessons, quizzes, an adventure map, worksheets and rewards.</p>
-        <nav>
-          <a href="/login">تسجيل الدخول | Log in</a>
-          <a href="/signup">إنشاء حساب | Sign up</a>
-          <a href="/privacy">الخصوصية | Privacy</a>
-          <a href="/terms">الشروط | Terms</a>
-        </nav>
-      </main>
+      <!-- Shown for a moment while the app loads; React replaces everything in #root. The page's own text, pre-rendered at build time
+           (scripts/prerender.mjs) into .prerendered, is what search engines and AI crawlers that do not run scripts read: it is the same
+           text the app then shows, kept out of sight so the loading screen looks as it always has. -->
+      <div class="boot-splash" aria-hidden="true">
+        <img src="/icons/logo-mark.webp" alt="" width="96" height="96" />
+        <p>Anees | أنيس</p>
+      </div>
+      <div class="prerendered"></div>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

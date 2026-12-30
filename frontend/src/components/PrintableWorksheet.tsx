@@ -52,7 +52,7 @@ export function PrintableWorksheet({
         <tbody><tr><td>
         <section className="pw-cover">
           <div className="pw-cover-brand">
-            <img src="/icons/logo-mark.png" alt="" className="pw-cover-logo" />
+            <img src="/icons/logo-mark.webp" alt="" className="pw-cover-logo" />
             <h1>{t('brand')}</h1>
           </div>
           <div className="pw-cover-main">
@@ -103,7 +103,7 @@ export function PrintableWorksheet({
             <div className="pw-spacer" />
             <header className="pw-running-header">
               <span className="pw-running-brand">
-                <img src="/icons/logo-mark.png" alt="" />
+                <img src="/icons/logo-mark.webp" alt="" />
                 {t('brand')}
               </span>
               <span>

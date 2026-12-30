@@ -24,14 +24,13 @@ export function AuthShell({ title, subtitle, children, wide }: { title: string; 
       <MotionConfig reducedMotion="user">
         <div style={{ width: '100%', maxWidth: wide ? 640 : 420 }}>
           <div className="text-center" style={{ marginBottom: 20 }}>
-            {/* The logo already spells out the name, so it IS the page's h1 (its alt text
-                carries the heading) instead of sitting above a duplicate visible title.
+            {/* The logo spells out the name; the page's heading is the card's title below, in text (search engines read it).
                 No backing tile: the logo's dark strokes would sink into the maroon backdrop,
                 so a white outline hugs the artwork itself (stacked drop-shadows follow the
                 alpha edge) with a soft glow behind it. */}
-            <h1 className="title-ease" style={{ margin: 0, lineHeight: 0 }}>
+            <div className="title-ease" style={{ margin: 0, lineHeight: 0 }}>
               <img
-                src="/icons/logo.png"
+                src="/icons/logo.webp"
                 alt={t('auth.heroTitle')}
                 style={{
                   height: 150,
@@ -40,7 +39,7 @@ export function AuthShell({ title, subtitle, children, wide }: { title: string; 
                   filter: 'drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 4px 18px rgba(255, 255, 255, 0.45))',
                 }}
               />
-            </h1>
+            </div>
           </div>
           <m.div
             className="card"
@@ -49,9 +48,7 @@ export function AuthShell({ title, subtitle, children, wide }: { title: string; 
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             style={{ borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)' }}
           >
-            {/* Some screens (login) have no heading of their own -- the logo above is the page's h1 -- so
-                an empty title renders nothing rather than an empty <h2>. */}
-            {title && <h2 className="title-ease" style={{ fontSize: 21 }}>{title}</h2>}
+            {title && <h1 className="title-ease" style={{ fontSize: 21 }}>{title}</h1>}
             <p className="muted" style={{ marginBottom: 20 }}>
               {subtitle}
             </p>

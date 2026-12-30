@@ -1,126 +1,164 @@
 import { useLanguage } from '../lib/language-context';
 import { LegalPageShell, LegalSection } from '../components/LegalPageShell';
 
-const EFFECTIVE_DATE = '20 October 2026';
-const EFFECTIVE_DATE_AR = '٢٠ أكتوبر ٢٠٢٦';
+const EFFECTIVE_DATE = '30 December 2026';
+const EFFECTIVE_DATE_AR = '٣٠ ديسمبر ٢٠٢٦';
 
 const CONTENT = {
   en: [
     {
-      heading: '1. Overview',
+      heading: "1. Who We Are",
       body: [
-        'Anees is an educational app for students. This page explains what information the app collects, why, and how it is handled. Anees is currently a local development project, not a publicly hosted service — this policy describes how the app behaves and is the template to keep in place (and review with a lawyer) before any real public launch.',
+        "Anees (anees-qa.site) is a bilingual learning platform for students in Qatar: short video lessons from teachers, a quiz after each one, worksheets and an adventure map. It is run by the Anees team, who are responsible for the information described here. You can reach us at info@anees-qa.site.",
+        "This policy explains what information Anees collects, why, who helps us handle it, and the choices you and your parent or guardian have.",
       ],
     },
     {
-      heading: '2. Information We Collect',
+      heading: "2. Information We Collect",
       body: [
-        'Account information you provide at signup: username, email address, password (never stored in plain text — it is handled by our sign-in provider, Google Firebase Authentication, or kept only as a one-way hash), display name (which starts as your username), chosen avatar, role (student/teacher), your school name, grade level (students), and the subject you teach (teachers).',
-        'Activity you generate while using the app: lesson and quiz progress, XP and level, worksheet attempts, friend connections, your customised 3D character, and — for teachers — lesson videos you author. This is the data the core features (progress tracking, leaderboard, friends) exist to use.',
-        'When you build a worksheet from a lesson or video name, that name (or the video\'s description), together with the subject and grade, is sent to Google\'s Gemini AI service, which writes the practice questions. Nothing that identifies you is sent with it.',
-        'We do not collect payment information, precise location, or contacts, and nothing beyond what is listed above.',
+        "Account details given at sign-up: username, email address, password, display name, avatar (or a profile photo, if you upload one), account type (student or teacher), school name, grade (students) and subject taught (teachers). For a student account, the email address is a parent's or guardian's. Email addresses are stored encrypted. Passwords are never stored in plain text: they are handled by our sign-in provider, Google Firebase Authentication, or kept only as a one-way hash.",
+        "For teachers: a photo or PDF of their teaching certificate or licence, kept in private storage and seen only by the Anees team, to confirm that the account belongs to a teacher.",
+        "What you do in Anees: lesson, quiz and map progress, points and rank, worksheet attempts, friends, your 3D character, the certificates you receive and, for teachers, the lesson videos and questions they post.",
+        "When a worksheet is made from a lesson, the lesson's name or description, with the subject and grade, is sent to Google Gemini, an AI service, to write the practice questions. Nothing that identifies you is sent with it.",
+        "We do not collect payment details, precise location or contacts.",
       ],
     },
     {
-      heading: '3. How We Use Information',
+      heading: "3. How We Use Information",
       body: [
-        'Solely to run the app: authenticate you, save your progress, show your XP/level, and power the leaderboard and friends list.',
-        'We do not use your information for advertising, do not build behavioral profiles, and do not sell or rent any information to anyone.',
+        "Only to run Anees: to sign you in, save your progress, show your points and rank, run the leaderboard and friends list, give certificates, and send account emails (sign-up and password-reset codes, certificates).",
+        "We do not show ads, do not build profiles of you for marketing, and never sell or rent your information.",
       ],
     },
     {
-      heading: '4. Cookies, Analytics & Third Parties',
+      heading: "4. What Other Users See",
       body: [
-        'Anees uses exactly one cookie: a session cookie that keeps you logged in. It is httpOnly (not readable by page scripts) and strictly necessary for the app to function — see our Cookie Policy for details.',
-        'If you accept the cookie notice, the app also counts which pages are visited (for example "/map") in a first-party, anonymous tally — it never records who you are and sets no cookie. If you decline, nothing is counted.',
-        'Anees has no advertising or tracking scripts. To work, it relies on a few service providers: Google Firebase Authentication (sign-up, sign-in and verification emails), Supabase (storage of lesson videos), Google Gemini (the AI that writes practice questions) and Google Fonts (the fonts your browser downloads when a page loads). Your language, theme and cookie-notice choices are remembered on your own device only (browser local storage).',
+        "Your display name, avatar, points and rank can be seen by other users, for example on the leaderboard and in friends lists. A teacher's school and subject appear on their profile, so students know who made a lesson.",
+        "Email addresses are never shown to other users, and a student's school is not shown on their profile.",
       ],
     },
     {
-      heading: "5. Children's Privacy",
+      heading: "5. Children and Parental Consent",
       body: [
-        'Anees is built for 5th-grade students, most of whom are children. We deliberately collect the minimum needed to run the app and do not show ads or allow public messaging between students.',
-        'This project has not gone through a formal children\'s-privacy compliance review (e.g. COPPA in the US, GDPR-K in the EU/UK). If this app is ever deployed for real students outside of local development/testing, get that review done first, including a real parental-consent flow before collecting any child\'s data.',
+        "Anees is made for school students, most of whom are children. A student's account is created with a parent's or guardian's email address. We send the parent a code, and the account starts only once that code is entered: giving the code to the child, or entering it, is the parent's agreement to the account and to this policy. When a student signs up with a Google account, a parent or guardian must confirm their agreement during sign-up.",
+        "A parent or guardian can ask at any time to see, correct or delete their child's information by writing to info@anees-qa.site. There is no need to go through a teacher or a school.",
+        "Anees shows no ads and has no public messaging between students.",
       ],
     },
     {
-      heading: '6. Data Retention & Deletion',
+      heading: "6. Service Providers",
       body: [
-        'Your data is kept for as long as your account exists. There is currently no self-service "delete my account" button in the app — to request deletion or a copy of your data, contact your teacher or whoever administers your school\'s installation of Anees.',
+        "Anees relies on a few providers to run: Google Firebase Authentication (sign-in), Supabase (storage for lesson videos, profile photos, teacher certificates and backups of the database), Google Gemini (practice questions), Resend (account emails), and Vercel and Render (which host the website and its server). They handle information only to provide their service to Anees, and some of them store or process it outside Qatar.",
+        "The site's fonts and pictures are served by Anees itself, and the site has no advertising or tracking scripts.",
       ],
     },
     {
-      heading: '7. Security',
+      heading: "7. Cookies and Local Storage",
       body: [
-        'Passwords are hashed (never stored or shown in plain text), sessions use httpOnly cookies, all inputs are validated server-side, and every username/display name is filtered for profanity and attempts to share outside contact info before being saved.',
+        "Anees uses one cookie: a session cookie that keeps you signed in. It is strictly necessary, and page scripts cannot read it. If you accept the cookie notice, Anees also counts which pages are visited, anonymously and without a cookie; if you decline, nothing is counted. Your language, theme and cookie-notice choices are saved on your own device only. See the Cookie Policy for details.",
       ],
     },
     {
-      heading: '8. Changes to This Policy',
-      body: ['If this policy changes, the "last updated" date at the top of this page will change too.'],
+      heading: "8. Keeping and Deleting Information",
+      body: [
+        "Information is kept for as long as the account exists. To get a copy of it, correct it, or delete the account and its information, write to info@anees-qa.site from the account's email address (for a student account, that is the parent's). We will confirm once it is done.",
+      ],
     },
     {
-      heading: '9. Contact',
-      body: ['Questions about this policy? Contact the person or school administering your installation of Anees.'],
+      heading: "9. Security",
+      body: [
+        "Passwords are hashed and email addresses encrypted, sessions use httpOnly cookies, everything sent to the server is checked there, and every username and display name is filtered for inappropriate words and attempts to share contact details.",
+      ],
+    },
+    {
+      heading: "10. Changes to This Policy",
+      body: [
+        "If this policy changes, the \"last updated\" date at the top of this page changes too.",
+      ],
+    },
+    {
+      heading: "11. Contact",
+      body: [
+        "Questions about this policy or your information? Write to info@anees-qa.site.",
+      ],
     },
   ],
   ar: [
     {
-      heading: '١. نظرة عامة',
+      heading: "١. من نحن",
       body: [
-        'أنيس هو تطبيق تعليمي للطلاب. توضح هذه الصفحة ما هي المعلومات التي يجمعها التطبيق، ولماذا، وكيف يتم التعامل معها. أنيس حاليًا مشروع تطوير محلي وليس خدمة عامة مستضافة — تصف هذه السياسة سلوك التطبيق الحالي، وهي نموذج ينبغي مراجعته مع محامٍ قبل أي إطلاق عام حقيقي.',
+        "أنيس (anees-qa.site) منصة تعليمية بالعربية والإنجليزية لطلاب قطر: دروس فيديو قصيرة من معلمين، واختبار بعد كل درس، وأوراق عمل، وخريطة مغامرات. يدير المنصةَ فريقُ أنيس، وهو المسؤول عن المعلومات الموضّحة هنا. يمكنك مراسلتنا على info@anees-qa.site.",
+        "توضّح هذه السياسة ما المعلومات التي يجمعها أنيس، ولماذا، ومن يساعدنا في التعامل معها، والخيارات المتاحة لك ولولي أمرك.",
       ],
     },
     {
-      heading: '٢. المعلومات التي نجمعها',
+      heading: "٢. المعلومات التي نجمعها",
       body: [
-        'معلومات الحساب التي تُدخلها عند التسجيل: اسم المستخدم، البريد الإلكتروني، كلمة المرور (لا تُخزَّن أبدًا كنص صريح — تتولاها جهة تسجيل الدخول لدينا، وهي Google Firebase Authentication، أو تُحفظ كبصمة تشفير أحادية الاتجاه فقط)، الاسم الظاهر (ويبدأ باسم المستخدم)، الصورة الرمزية المختارة، الدور (طالب/معلم)، اسم مدرستك، الصف الدراسي (للطلاب)، والمادة التي تدرّسها (للمعلمين).',
-        'النشاط الذي تولّده أثناء استخدام التطبيق: تقدّم الدروس والاختبارات، نقاط الخبرة والمستوى، محاولات أوراق العمل، روابط الصداقة، شخصيتك ثلاثية الأبعاد المخصّصة، ومقاطع الدروس التي ينشئها المعلمون. هذه هي البيانات التي توجد الميزات الأساسية (تتبع التقدّم، لوحة المتصدرين، الأصدقاء) لاستخدامها.',
-        'عند إنشاء ورقة عمل من اسم درس أو فيديو، يُرسل ذلك الاسم (أو وصف الفيديو) مع المادة والصف إلى خدمة الذكاء الاصطناعي Gemini من Google لكتابة الأسئلة التدريبية. ولا يُرسل معه أي شيء يحدّد هويتك.',
-        'نحن لا نجمع معلومات الدفع أو الموقع الدقيق أو جهات الاتصال، ولا أي بيانات غير المذكورة أعلاه.',
+        "بيانات الحساب عند التسجيل: اسم المستخدم، والبريد الإلكتروني، وكلمة المرور، والاسم الظاهر، والصورة الرمزية (أو صورة شخصية إن رفعتها)، ونوع الحساب (طالب أو معلم)، واسم المدرسة، والصف (للطلاب)، والمادة التي يدرّسها (للمعلمين). في حساب الطالب يكون البريد الإلكتروني بريدَ ولي الأمر. تُحفظ عناوين البريد الإلكتروني مشفّرة، ولا تُحفظ كلمات المرور كنص صريح أبدًا: تتولاها جهة تسجيل الدخول لدينا، Google Firebase Authentication، أو تُحفظ كبصمة تشفير أحادية الاتجاه فقط.",
+        "للمعلمين: صورة أو ملف PDF لشهادة التدريس أو الرخصة، تُحفظ في تخزين خاص ولا يطّلع عليها إلا فريق أنيس، للتأكد من أن الحساب لمعلم.",
+        "ما تفعله في أنيس: تقدّمك في الدروس والاختبارات والخريطة، ونقاطك ورتبتك، ومحاولات أوراق العمل، والأصدقاء، وشخصيتك ثلاثية الأبعاد، والشهادات التي تحصل عليها، وللمعلمين مقاطع الدروس والأسئلة التي ينشرونها.",
+        "عند إنشاء ورقة عمل من درس، يُرسل اسم الدرس أو وصفه مع المادة والصف إلى Google Gemini، وهي خدمة ذكاء اصطناعي، لكتابة الأسئلة التدريبية. ولا يُرسل معه أي شيء يحدّد هويتك.",
+        "لا نجمع بيانات الدفع ولا الموقع الدقيق ولا جهات الاتصال.",
       ],
     },
     {
-      heading: '٣. كيف نستخدم المعلومات',
+      heading: "٣. كيف نستخدم المعلومات",
       body: [
-        'فقط لتشغيل التطبيق: التحقق من هويتك، حفظ تقدّمك، عرض نقاط خبرتك ومستواك، وتشغيل لوحة المتصدرين وقائمة الأصدقاء.',
-        'نحن لا نستخدم معلوماتك لأغراض إعلانية، ولا ننشئ ملفات سلوكية عنك، ولا نبيع أو نؤجّر أي معلومات لأي جهة.',
+        "لتشغيل أنيس فقط: لتسجيل دخولك، وحفظ تقدّمك، وعرض نقاطك ورتبتك، وتشغيل لوحة المتصدرين وقائمة الأصدقاء، ومنح الشهادات، وإرسال رسائل الحساب (رموز التسجيل وإعادة تعيين كلمة المرور، والشهادات).",
+        "لا نعرض إعلانات، ولا ننشئ عنك ملفات لأغراض تسويقية، ولا نبيع معلوماتك أو نؤجّرها أبدًا.",
       ],
     },
     {
-      heading: '٤. ملفات تعريف الارتباط والتحليلات وأطراف ثالثة',
+      heading: "٤. ما يراه المستخدمون الآخرون",
       body: [
-        'يستخدم أنيس ملف تعريف ارتباط واحد فقط: ملف جلسة يبقيك مسجّلاً للدخول. وهو من نوع httpOnly (لا يمكن لبرامج الصفحة قراءته) وضروري تمامًا لعمل التطبيق — راجع سياسة ملفات تعريف الارتباط الخاصة بنا للتفاصيل.',
-        'إذا وافقت على إشعار ملفات تعريف الارتباط، يُحصي التطبيق أيضًا الصفحات التي تُزار (مثل "/map") في عدّاد من طرفنا ومجهول الهوية — ولا يسجّل هويتك أبدًا ولا يضع أي ملف تعريف ارتباط. وإذا رفضت فلن يُحصى شيء.',
-        'لا يحتوي أنيس على أي إعلانات أو أدوات تتبّع. ولكي يعمل يعتمد على بعض مزوّدي الخدمات: Google Firebase Authentication (التسجيل وتسجيل الدخول ورسائل التحقق)، وSupabase (تخزين مقاطع الدروس)، وGoogle Gemini (الذكاء الاصطناعي الذي يكتب الأسئلة التدريبية)، وGoogle Fonts (الخطوط التي يحمّلها متصفحك عند فتح الصفحة). ويُحفظ اختيارك للغة والمظهر وإشعار ملفات تعريف الارتباط على جهازك فقط (التخزين المحلي للمتصفح).',
+        "يمكن للمستخدمين الآخرين رؤية اسمك الظاهر وصورتك الرمزية ونقاطك ورتبتك، مثلًا في لوحة المتصدرين وقوائم الأصدقاء. وتظهر مدرسة المعلم ومادته في ملفه ليعرف الطلاب من أعدّ الدرس.",
+        "لا تظهر عناوين البريد الإلكتروني لأي مستخدم آخر أبدًا، ولا تظهر مدرسة الطالب في ملفه.",
       ],
     },
     {
-      heading: '٥. خصوصية الأطفال',
+      heading: "٥. الأطفال وموافقة ولي الأمر",
       body: [
-        'صُمم أنيس لطلاب الصف الخامس، ومعظمهم أطفال. نجمع عمدًا الحد الأدنى اللازم لتشغيل التطبيق، ولا نعرض إعلانات ولا نسمح بمراسلة عامة بين الطلاب.',
-        'لم يخضع هذا المشروع لمراجعة امتثال رسمية لخصوصية الأطفال (مثل قانون COPPA الأمريكي أو GDPR-K الأوروبي/البريطاني). إذا تم نشر هذا التطبيق يومًا لطلاب حقيقيين خارج نطاق التطوير المحلي، يجب إجراء تلك المراجعة أولاً، بما في ذلك آلية حقيقية لموافقة ولي الأمر قبل جمع أي بيانات لطفل.',
+        "صُمّم أنيس لطلاب المدارس، ومعظمهم أطفال. يُنشأ حساب الطالب بالبريد الإلكتروني لولي أمره، فنرسل إلى ولي الأمر رمزًا، ولا يبدأ الحساب إلا بعد إدخال هذا الرمز: إعطاء الرمز للطفل أو إدخاله هو موافقة ولي الأمر على الحساب وعلى هذه السياسة. وعند تسجيل الطالب بحساب Google، يجب أن يؤكّد ولي الأمر موافقته أثناء التسجيل.",
+        "يحق لولي الأمر في أي وقت أن يطلب الاطلاع على معلومات طفله أو تصحيحها أو حذفها بمراسلتنا على info@anees-qa.site، دون الحاجة إلى المرور عبر معلم أو مدرسة.",
+        "لا يعرض أنيس إعلانات، ولا توجد فيه مراسلة عامة بين الطلاب.",
       ],
     },
     {
-      heading: '٦. الاحتفاظ بالبيانات وحذفها',
+      heading: "٦. مزوّدو الخدمات",
       body: [
-        'تُحفظ بياناتك طالما ظلّ حسابك موجودًا. لا يوجد حاليًا زر "حذف حسابي" ذاتي الخدمة داخل التطبيق — لطلب حذف بياناتك أو نسخة منها، تواصل مع معلمك أو الجهة المسؤولة عن تشغيل نسخة أنيس في مدرستك.',
+        "يعتمد أنيس في عمله على عدد من المزوّدين: Google Firebase Authentication (تسجيل الدخول)، وSupabase (تخزين مقاطع الدروس والصور الشخصية وشهادات المعلمين والنسخ الاحتياطية لقاعدة البيانات)، وGoogle Gemini (الأسئلة التدريبية)، وResend (رسائل الحساب)، وVercel وRender (استضافة الموقع وخادمه). يتعاملون مع المعلومات فقط لتقديم خدمتهم لأنيس، وبعضهم يخزّنها أو يعالجها خارج قطر.",
+        "تُقدَّم خطوط الموقع وصوره من أنيس نفسه، ولا يحتوي الموقع على أي إعلانات أو أدوات تتبّع.",
       ],
     },
     {
-      heading: '٧. الأمان',
+      heading: "٧. ملفات تعريف الارتباط والتخزين المحلي",
       body: [
-        'كلمات المرور مشفّرة (لا تُخزَّن أو تُعرض كنص صريح أبدًا)، وتستخدم الجلسات ملفات تعريف ارتباط httpOnly، ويتم التحقق من جميع المدخلات على الخادم، ويمر كل اسم مستخدم واسم ظاهر عبر فلتر لمنع الألفاظ غير اللائقة ومحاولات مشاركة معلومات تواصل خارجية قبل حفظه.',
+        "يستخدم أنيس ملف تعريف ارتباط واحدًا: ملف جلسة يبقيك مسجّلًا للدخول، وهو ضروري ولا تستطيع برامج الصفحة قراءته. وإذا وافقت على إشعار ملفات تعريف الارتباط، يُحصي أنيس أيضًا الصفحات التي تُزار دون معرفة هويتك ودون أي ملف تعريف ارتباط؛ وإذا رفضت فلن يُحصى شيء. ويُحفظ اختيارك للغة والمظهر وإشعار ملفات تعريف الارتباط على جهازك فقط. راجع سياسة ملفات تعريف الارتباط للتفاصيل.",
       ],
     },
     {
-      heading: '٨. التغييرات على هذه السياسة',
-      body: ['إذا تغيّرت هذه السياسة، سيتغيّر أيضًا تاريخ "آخر تحديث" أعلى هذه الصفحة.'],
+      heading: "٨. الاحتفاظ بالمعلومات وحذفها",
+      body: [
+        "تُحفظ المعلومات ما دام الحساب موجودًا. للحصول على نسخة منها أو تصحيحها أو حذف الحساب ومعلوماته، راسلنا على info@anees-qa.site من البريد الإلكتروني للحساب (وهو في حساب الطالب بريد ولي الأمر)، وسنؤكّد لك عند إتمام الطلب.",
+      ],
     },
     {
-      heading: '٩. التواصل',
-      body: ['لديك أسئلة حول هذه السياسة؟ تواصل مع الشخص أو المدرسة المسؤولة عن تشغيل نسخة أنيس لديك.'],
+      heading: "٩. الأمان",
+      body: [
+        "كلمات المرور محفوظة كبصمات تشفير وعناوين البريد الإلكتروني مشفّرة، وتستخدم الجلسات ملفات تعريف ارتباط httpOnly، ويُتحقّق على الخادم من كل ما يُرسل إليه، ويمر كل اسم مستخدم واسم ظاهر عبر فلتر يمنع الألفاظ غير اللائقة ومحاولات مشاركة معلومات التواصل.",
+      ],
+    },
+    {
+      heading: "١٠. التغييرات على هذه السياسة",
+      body: [
+        "إذا تغيّرت هذه السياسة، يتغيّر تاريخ \"آخر تحديث\" أعلى هذه الصفحة.",
+      ],
+    },
+    {
+      heading: "١١. التواصل",
+      body: [
+        "لديك أسئلة حول هذه السياسة أو معلوماتك؟ راسلنا على info@anees-qa.site.",
+      ],
     },
   ],
 };

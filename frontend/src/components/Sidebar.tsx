@@ -84,7 +84,7 @@ export function Sidebar() {
   return (
     <aside className="sidebar">
       <NavLink to="/" className="sidebar-logo" title={t('brand')}>
-        <img src="/icons/logo-mark.png" alt={t('brand')} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+        <img src="/icons/logo-mark.webp" alt={t('brand')} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
       </NavLink>
 
       <nav className="sidebar-nav">

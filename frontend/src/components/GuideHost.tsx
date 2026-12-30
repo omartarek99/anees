@@ -86,7 +86,7 @@ function Welcome({ onStart, onSkip }: { onStart: () => void; onSkip: () => void 
           {muted ? <RiVolumeMuteFill size={20} /> : <RiVolumeUpFill size={20} />}
         </button>
         <span className="guide-halo">
-          <img className="guide-logo" src="/icons/logo-mark.png" alt="" width={76} height={76} />
+          <img className="guide-logo" src="/icons/logo-mark.webp" alt="" width={76} height={76} />
         </span>
         <h2 id="guide-welcome-title" {...rise(0)} style={{ fontSize: 24, marginTop: 14, ...rise(0).style }}>
           {g('welcomeTitle')}

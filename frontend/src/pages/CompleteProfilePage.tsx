@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../lib/auth-context';
 import { ApiError } from '../lib/api';
 import { useLanguage } from '../lib/language-context';
+import { localePath } from '../lib/locale';
 import { translateApiError } from '../lib/i18n';
 import { AuthShell } from '../components/AuthShell';
 import { TEACHER_SUBJECTS } from '../lib/teacherSubjects';
@@ -10,6 +12,8 @@ import { TEACHER_SUBJECTS } from '../lib/teacherSubjects';
  * The one step after "Sign up with Google": the account exists but has no name, school or grade yet, so the app shows only this until it is filled.
  *  - a student gives their name, school and grade;
  *  - a teacher gives their name, school and the subject they teach.
+ * A student signing up with Google gives no parent's email (the code a parent enters is the consent for an email sign-up), so here
+ * the student confirms that a parent or guardian agrees; the box must be ticked to go on.
  */
 export function CompleteProfilePage() {
   const { user, completeProfile, logout } = useAuth();
@@ -105,13 +109,26 @@ export function CompleteProfilePage() {
           </div>
         )}
 
+        {!teacher && (
+          <label className="field" style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 14 }}>
+            <input type="checkbox" required style={{ width: 18, height: 18, marginTop: 2, flex: 'none', accentColor: 'var(--gold)' }} />
+            <span>
+              {t('auth.parentConsent').split('{privacy}')[0]}
+              <Link to={localePath('/privacy', lang)} target="_blank" rel="noopener">
+                {t('legal.privacy')}
+              </Link>
+              {t('auth.parentConsent').split('{privacy}')[1]}
+            </span>
+          </label>
+        )}
+
         <button className="btn btn-primary btn-block" type="submit" disabled={submitting}>
           {submitting ? t(teacher ? 'auth.completeCheckingId' : 'auth.completing') : t('auth.completeButton')}
         </button>
       </form>
       <p className="text-center muted" style={{ marginTop: 18 }}>
         <a
-          href="/login"
+          href={localePath('/login', lang)}
           onClick={(e) => {
             e.preventDefault();
             void logout();

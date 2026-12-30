@@ -202,7 +202,7 @@ authRouter.post(
     let sendResult: SendResult;
     if (method === 'otp') {
       const otp = createOtp(userId);
-      sendResult = otp.ok ? await sendOtpEmail(email, otp.code, lang ?? 'ar') : { ok: false, error: `OTP_${otp.reason}` };
+      sendResult = otp.ok ? await sendOtpEmail(email, otp.code, lang ?? 'ar', role === 'student') : { ok: false, error: `OTP_${otp.reason}` };
     } else {
       sendResult = await sendVerificationEmail({ email, idToken, lang: lang ?? 'ar' });
     }
@@ -608,7 +608,7 @@ authRouter.post(
 
     const accountEmail = lookupResult.data.users[0].email;
     if (await otpDeliveryAvailable()) {
-      const row = db.prepare(`SELECT id FROM users WHERE email_hash = ?`).get(hashForLookup(accountEmail)) as { id: number } | undefined;
+      const row = db.prepare(`SELECT id, role FROM users WHERE email_hash = ?`).get(hashForLookup(accountEmail)) as { id: number; role: string } | undefined;
       if (!row) {
         res.status(404).json({ error: 'We couldn\'t find this account.' });
         return;
@@ -620,7 +620,7 @@ authRouter.post(
         });
         return;
       }
-      const sent = await sendOtpEmail(accountEmail, otp.code, lang ?? 'ar');
+      const sent = await sendOtpEmail(accountEmail, otp.code, lang ?? 'ar', row.role === 'student');
       if (!sent.ok) {
         console.error('Sending the verification code failed:', sent.error);
         recordIssue('verification-code-resend', sent.error);

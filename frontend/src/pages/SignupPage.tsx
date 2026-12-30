@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useAuth, type Role } from '../lib/auth-context';
 import { ApiError } from '../lib/api';
 import { useLanguage } from '../lib/language-context';
+import { localePath } from '../lib/locale';
 import { translateApiError } from '../lib/i18n';
 import { AuthShell } from '../components/AuthShell';
 import { OtpVerifyForm } from '../components/OtpVerifyForm';
@@ -16,17 +17,17 @@ import { GoogleSignInButton } from '../components/GoogleSignInButton';
 /** "By signing up you agree to our Terms and Privacy Policy" with the two names as real links —
  * split on the {terms}/{privacy} placeholders since t() only returns plain text. */
 function SignupConsent() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [before, rest] = t('legal.signupConsent').split('{terms}');
   const [middle, after] = rest.split('{privacy}');
   return (
     <p className="muted" style={{ fontSize: 12.5, marginTop: -6, marginBottom: 16 }}>
       {before}
-      <Link to="/terms" target="_blank" rel="noopener">
+      <Link to={localePath('/terms', lang)} target="_blank" rel="noopener">
         {t('legal.terms')}
       </Link>
       {middle}
-      <Link to="/privacy" target="_blank" rel="noopener">
+      <Link to={localePath('/privacy', lang)} target="_blank" rel="noopener">
         {t('legal.privacy')}
       </Link>
       {after}
@@ -130,7 +131,7 @@ export function SignupPage() {
       <AuthShell title={t('auth.otpTitle')} subtitle={t('auth.otpSubtitle', { email: pendingEmail })}>
         <OtpVerifyForm idToken={pendingIdToken} />
         <p className="text-center muted" style={{ marginTop: 18 }}>
-          <Link to="/login">{t('auth.backToLogin')}</Link>
+          <Link to={localePath('/login', lang)}>{t('auth.backToLogin')}</Link>
         </p>
       </AuthShell>
     );
@@ -149,7 +150,7 @@ export function SignupPage() {
           </p>
         )}
         <p className="text-center muted" style={{ marginTop: 18 }}>
-          <Link to="/login">{t('auth.backToLogin')}</Link>
+          <Link to={localePath('/login', lang)}>{t('auth.backToLogin')}</Link>
         </p>
       </AuthShell>
     );
@@ -159,7 +160,7 @@ export function SignupPage() {
     return (
       <AuthShell title={t('features.signupClosedTitle')} subtitle={t('features.signupClosedBody')}>
         <p className="text-center muted" style={{ marginTop: 18 }}>
-          <Link to="/login">{t('auth.backToLogin')}</Link>
+          <Link to={localePath('/login', lang)}>{t('auth.backToLogin')}</Link>
         </p>
       </AuthShell>
     );
@@ -251,7 +252,21 @@ export function SignupPage() {
           </div>
           <div className="field">
             <label htmlFor="email">{t(role === 'teacher' ? 'auth.email' : 'auth.parentEmail')}</label>
-            <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="email"
+              aria-describedby={role === 'student' ? 'email-hint' : undefined}
+            />
+            {/* The code goes to the parent, and the account starts only once it is entered: the parent's consent (backend lib/mailer.ts). */}
+            {role === 'student' && (
+              <p id="email-hint" className="muted" style={{ fontSize: 12.5, margin: '6px 0 0' }}>
+                {t('auth.parentEmailHint')}
+              </p>
+            )}
           </div>
           <div className="field">
             <label htmlFor="password">{t('auth.password')}</label>
@@ -358,7 +373,7 @@ export function SignupPage() {
         </button>
       </form>
       <p className="text-center muted" style={{ marginTop: 18 }}>
-        {t('auth.alreadyHaveAccount')} <Link to="/login">{t('auth.login')}</Link>
+        {t('auth.alreadyHaveAccount')} <Link to={localePath('/login', lang)}>{t('auth.login')}</Link>
       </p>
     </AuthShell>
   );

@@ -163,7 +163,8 @@ export function ParticleForm({ children, intro }: { children: ReactNode; intro?:
 
     const mount = async () => {
       const phone = window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
-      const tier = deviceTier(phone);
+      // Phones get the painted glow only: the particle form needs three.js (about 215 KB) and the GPU time a phone needs for the page.
+      const tier = phone ? 'off' : deviceTier(phone);
       container.dataset.pf = tier; // which form this device got (also read by the performance tests)
       if (tier === 'off') return; // the stage keeps its painted glow; three is never even loaded
       const lite = tier === 'lite';

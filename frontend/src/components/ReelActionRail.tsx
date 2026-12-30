@@ -50,7 +50,7 @@ export function ReelActionRail({
         </Link>
       ) : (
         <span className="reel-rail-brand" aria-hidden>
-          <img src="/icons/logo-mark.png" alt="" />
+          <img src="/icons/logo-mark.webp" alt="" />
         </span>
       )}
 

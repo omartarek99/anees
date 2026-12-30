@@ -73,8 +73,53 @@ function verificationContent(link: string, lang: 'ar' | 'en'): EmailContent {
 }
 
 /** The 6-digit-code version of the verification email (the code is typed on the site). */
-function otpContent(code: string, lang: 'ar' | 'en'): EmailContent {
+// A student's sign-up gives a parent's or guardian's email address (the form asks for it): the code goes to the parent, and the
+// account cannot be used until the code is entered (routes/auth.ts login). The email says so, and that passing the code on is
+// the parent's agreement to the account and to the privacy policy -- the parental consent Qatar's data law asks of sites for
+// children (Law 13 of 2016, art. 17).
+const PARENT_CONSENT = {
+  ar: {
+    subject: (code: string) => `موافقة ولي الأمر على حساب طفلك في أنيس: ${code}`,
+    intro: 'طلب طالب إنشاء حساب في منصة أنيس التعليمية، وكتب بريدك الإلكتروني على أنك ولي أمره. هذا رمز الموافقة:',
+    consent:
+      'لا يبدأ حساب الطالب إلا بعد إدخال هذا الرمز. بإعطائه لطفلك أو إدخاله بنفسك، توافق على إنشاء الحساب وعلى معالجة بيانات طفلك كما توضّح سياسة الخصوصية: https://anees-qa.site/privacy',
+    deletion: 'يمكنك طلب حذف الحساب وبياناته في أي وقت بمراسلتنا على info@anees-qa.site.',
+    ignore: 'إذا لم تكن تتوقّع هذه الرسالة فتجاهلها، ولن يُفعَّل الحساب.',
+  },
+  en: {
+    subject: (code: string) => `Parent consent for your child's Anees account: ${code}`,
+    intro: 'A student asked to create an account on Anees, a learning platform, and gave your email address as their parent or guardian. This is the consent code:',
+    consent:
+      "The account starts only when this code is entered. By giving it to your child, or entering it yourself, you agree to the account and to Anees handling your child's information as described in our Privacy Policy: https://anees-qa.site/en/privacy",
+    deletion: 'You can ask us to delete the account and its data at any time by writing to info@anees-qa.site.',
+    ignore: "If you weren't expecting this email, ignore it and the account will not be activated.",
+  },
+};
+
+function parentConsentContent(code: string, lang: 'ar' | 'en', codeBox: string): EmailContent {
+  const c = PARENT_CONSENT[lang];
+  const ar = lang === 'ar';
+  const p = (text: string, size = 16) => `<p style="font-size:${size}px;color:${size === 16 ? '#222' : '#666'};line-height:1.7">${text}</p>`;
+  return {
+    subject: c.subject(code),
+    html: `<div${ar ? ' dir="rtl"' : ''} style="font-family:${ar ? 'Tahoma,' : ''}Arial,Helvetica,sans-serif;background:#f6f1ea;padding:24px">
+  <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px;border:1px solid #eadfd2">
+    <h1 style="color:#8a1538;margin:0 0 12px;font-size:24px">${ar ? 'أنيس' : 'Anees'} 🦅</h1>
+    ${p(ar ? 'مرحبًا،' : 'Hello,')}
+    ${p(c.intro)}
+    ${codeBox}
+    ${p(c.consent)}
+    ${p(c.deletion, 13)}
+    ${p(`${ar ? 'الرمز صالح لمدة 10 دقائق.' : 'The code is valid for 10 minutes.'} ${c.ignore}`, 13)}
+  </div>
+</div>`,
+    text: `${ar ? 'مرحبًا،' : 'Hello,'}\n\n${c.intro} ${code}\n\n${c.consent}\n\n${c.deletion}\n\n${ar ? 'الرمز صالح لمدة 10 دقائق.' : 'The code is valid for 10 minutes.'} ${c.ignore}`,
+  };
+}
+
+function otpContent(code: string, lang: 'ar' | 'en', student = false): EmailContent {
   const codeBox = `<p dir="ltr" style="text-align:center;margin:26px 0"><span style="display:inline-block;background:#f6f1ea;border:2px dashed #8a1538;border-radius:14px;padding:14px 26px;font-family:Consolas,Menlo,monospace;font-size:36px;font-weight:bold;letter-spacing:10px;color:#8a1538">${code}</span></p>`;
+  if (student) return parentConsentContent(code, lang, codeBox);
   if (lang === 'ar') {
     return {
       subject: `رمز التفعيل: ${code}`,
@@ -182,8 +227,9 @@ export function sendResetOtpEmail(to: string, code: string, lang: 'ar' | 'en'): 
   return postToResend(to, resetOtpContent(code, lang));
 }
 
-export function sendOtpEmail(to: string, code: string, lang: 'ar' | 'en'): Promise<SendResult> {
-  return postToResend(to, otpContent(code, lang));
+/** The sign-up code. `student`: the address is a parent's, and the email asks for their consent (PARENT_CONSENT). */
+export function sendOtpEmail(to: string, code: string, lang: 'ar' | 'en', student = false): Promise<SendResult> {
+  return postToResend(to, otpContent(code, lang, student));
 }
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

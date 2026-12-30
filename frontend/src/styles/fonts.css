@@ -1,0 +1,16 @@
+/* The site's fonts, served from the site itself (no request to Google Fonts, cached for a year with the other built files).
+   Each weight is split by alphabet (unicode-range): a page downloads only the Arabic or Latin files its text needs.
+   Only the weights the CSS uses: Poppins (English text) and Playfair Display (English headings), Almarai (Arabic headings)
+   and Noto Sans Arabic (Arabic text, one variable file for every weight). */
+@import '@fontsource/poppins/400.css';
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource/poppins/700.css';
+@import '@fontsource/poppins/800.css';
+@import '@fontsource/poppins/900.css';
+@import '@fontsource/playfair-display/600.css';
+@import '@fontsource/playfair-display/700.css';
+@import '@fontsource/almarai/400.css';
+@import '@fontsource/almarai/700.css';
+@import '@fontsource/almarai/800.css';
+@import '@fontsource-variable/noto-sans-arabic/wght.css';

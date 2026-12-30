@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import Textify from 'textify.js';
 import { gsap } from 'gsap';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth-context';
 import { useLanguage } from '../lib/language-context';
+import { localePath, splitLocale } from '../lib/locale';
 import { AppDownloadSection } from '../components/AppDownloadSection';
 import { HelixShowcase, type HelixStory } from '../components/HelixShowcase';
 import { ParticleForm } from '../components/ParticleForm';
@@ -40,8 +41,16 @@ function Arrow() {
 export function LandingPage() {
   const { t, lang, setLang } = useLanguage();
   const { user } = useAuth();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const heroRef = useRef<HTMLElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
+  const titleRef = useRef<HTMLParagraphElement>(null);
+  // The language rail: links to this page's address in each language ("/" and "/en", lib/locale.ts), so search engines
+  // find both; /welcome has a single address and only switches the language.
+  const switchTo = (next: 'ar' | 'en') => {
+    setLang(next);
+    if (splitLocale(pathname).lang) navigate(localePath('/', next));
+  };
   const stories: HelixStory[] = STORIES.map((s) => ({
     id: s.id,
     img: s.img,
@@ -50,7 +59,7 @@ export function LandingPage() {
         <p className="landing-tag">{t(`landing.${s.key}Tag`)}</p>
         <h2>{t(`landing.${s.key}Title`)}</h2>
         <p className="landing-body">{t(`landing.${s.key}Body`)}</p>
-        <Link to="/signup" className="landing-more">
+        <Link to={localePath('/signup', lang)} className="landing-more">
           {t(`landing.${s.key}Cta`)}
           <Arrow />
         </Link>
@@ -131,7 +140,7 @@ export function LandingPage() {
   return (
     <div className="landing">
       <header className="landing-header">
-        <Link to="/" className="landing-logo" aria-label={t('brand')}>
+        <Link to={localePath('/', lang)} className="landing-logo" aria-label={t('brand')}>
           {t('brand')}
         </Link>
         <nav className="landing-nav" aria-label={t('brand')}>
@@ -146,7 +155,7 @@ export function LandingPage() {
             <Link to="/" className="landing-btn landing-btn--solid">{t('landing.openApp')}</Link>
           ) : (
             <>
-              <Link to="/login" className="landing-btn landing-btn--ghost">
+              <Link to={localePath('/login', lang)} className="landing-btn landing-btn--ghost">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                   <circle cx="12" cy="12" r="9.5" />
                   <circle cx="12" cy="10" r="3.2" />
@@ -154,7 +163,7 @@ export function LandingPage() {
                 </svg>
                 {t('landing.login')}
               </Link>
-              <Link to="/signup" className="landing-btn landing-btn--solid">{t('landing.signup')}</Link>
+              <Link to={localePath('/signup', lang)} className="landing-btn landing-btn--solid">{t('landing.signup')}</Link>
             </>
           )}
         </div>
@@ -175,15 +184,16 @@ export function LandingPage() {
         />
         <div className="landing-rail" role="group" aria-label={t('landing.language')}>
           <span>{t('landing.language')}</span>
-          <button type="button" lang="en" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button>
-          <button type="button" lang="ar" aria-label="العربية" aria-pressed={lang === 'ar'} onClick={() => setLang('ar')}>ع</button>
+          <a href={localePath('/', 'en')} lang="en" hrefLang="en" aria-current={lang === 'en' ? 'true' : undefined} onClick={(e) => { e.preventDefault(); switchTo('en'); }}>EN</a>
+          <a href={localePath('/', 'ar')} lang="ar" hrefLang="ar" aria-label="العربية" aria-current={lang === 'ar' ? 'true' : undefined} onClick={(e) => { e.preventDefault(); switchTo('ar'); }}>ع</a>
         </div>
 
         <div className="landing-hero-copy">
-          <p className="landing-tag">{t('landing.heroTag')}</p>
-          <h1 key={lang} ref={titleRef} className="animation-0">
+          {/* The page's heading says what Anees is (search engines and AI read it); the big line below it is the slogan. */}
+          <h1 className="landing-tag">{t('landing.heroTag')}</h1>
+          <p key={lang} ref={titleRef} className="landing-title animation-0">
             {t('landing.heroTitle')}
-          </h1>
+          </p>
           <button type="button" className="landing-scroll" onClick={() => goTo('learn')}>
             {t('landing.scroll')}
             <svg className="landing-down" width="16" height="24" viewBox="0 0 16 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -226,22 +236,22 @@ export function LandingPage() {
             <span className="landing-logo">{t('brand')}</span>
             <p className="landing-footer-about">{t('landing.footerAbout')}</p>
             <div className="landing-actions">
-              <Link to="/signup" className="landing-btn landing-btn--solid">{t('landing.signup')}</Link>
-              <Link to="/login" className="landing-btn landing-btn--ghost">{t('landing.login')}</Link>
+              <Link to={localePath('/signup', lang)} className="landing-btn landing-btn--solid">{t('landing.signup')}</Link>
+              <Link to={localePath('/login', lang)} className="landing-btn landing-btn--ghost">{t('landing.login')}</Link>
             </div>
             <small>{t('landing.copyright')}</small>
           </div>
           <div className="landing-footer-col">
             <h3>{t('landing.colAnees')}</h3>
-            <Link to="/login">{t('landing.login')}</Link>
-            <Link to="/signup">{t('landing.signup')}</Link>
-            <Link to="/signup">{t('landing.teach')}</Link>
+            <Link to={localePath('/login', lang)}>{t('landing.login')}</Link>
+            <Link to={localePath('/signup', lang)}>{t('landing.signup')}</Link>
+            <Link to={localePath('/signup', lang)}>{t('landing.teach')}</Link>
           </div>
           <div className="landing-footer-col">
             <h3>{t('landing.colLegal')}</h3>
-            <Link to="/privacy">{t('legal.privacy')}</Link>
-            <Link to="/terms">{t('legal.terms')}</Link>
-            <Link to="/cookies">{t('legal.cookies')}</Link>
+            <Link to={localePath('/privacy', lang)}>{t('legal.privacy')}</Link>
+            <Link to={localePath('/terms', lang)}>{t('legal.terms')}</Link>
+            <Link to={localePath('/cookies', lang)}>{t('legal.cookies')}</Link>
           </div>
           <div className="landing-footer-col">
             <h3>{t('landing.colContact')}</h3>

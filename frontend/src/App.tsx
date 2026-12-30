@@ -6,7 +6,9 @@ import { Navigate, Route, BrowserRouter, Routes, Outlet, useLocation, useNavigat
 import { AuthProvider, useAuth } from './lib/auth-context';
 import { FeaturesProvider, useFeatures, type FeatureKey } from './lib/features-context';
 import { FeatureClosed, SiteClosed } from './components/FeatureClosed';
-import { LanguageProvider, useLanguage } from './lib/language-context';
+import { LanguageProvider, useLanguage, useVisitorLanguageRedirect } from './lib/language-context';
+import { localePath, splitLocale } from './lib/locale';
+import { PAGE_SEO } from './lib/seo';
 import { ThemeProvider } from './lib/theme-context';
 import { RankAura } from './components/RankAura';
 import { RankSky } from './components/RankSky';
@@ -44,7 +46,7 @@ const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m
 // The landing page is for visitors only, so its animation code (gsap, the particle form) is not part of every other page's
 // download either; a visit that opens on it starts fetching it at once, alongside the app, so it shows no later than before.
 const loadLanding = () => import('./pages/LandingPage').then((m) => ({ default: m.LandingPage }));
-if (window.location.pathname === '/' || window.location.pathname === '/welcome') void loadLanding();
+if (['/', '/en', '/welcome'].includes(window.location.pathname)) void loadLanding();
 const LandingPage = lazy(loadLanding);
 const ReelsPage = lazy(() => import('./pages/ReelsPage').then((m) => ({ default: m.ReelsPage })));
 const MapPage = lazy(() => import('./pages/MapPage').then((m) => ({ default: m.MapPage })));
@@ -99,11 +101,11 @@ function PageviewTracker() {
   return null;
 }
 
-// Each public page gets its own browser-tab title and search snippet, so Google can tell the login page from
-// the signup page. The text is bilingual on purpose (not tied to the language toggle): Google reads the page in
-// the site's default language, and people search for "Anees login" as often as "تسجيل الدخول".
-// The landing page keeps the plain site title; the signed-in pages (APP_TITLES) are not in search results, so their tab
-// title is the page's name in the chosen language, which also tells a screen reader where a link has taken you.
+// The browser-tab title. A public page takes its title and search snippet from lib/seo.ts, in the language of its address
+// (the pre-rendered HTML already carries them, with the page's own canonical address: this only keeps them right when someone
+// moves between pages in the app). The canonical address is left alone here: Google takes it from the HTML.
+// The signed-in pages (APP_TITLES) are not in search results, so their tab title is the page's name in the chosen language,
+// which also tells a screen reader where a link has taken you.
 const SITE_TITLE = 'Anees | أنيس';
 const APP_TITLES: Record<string, string> = {
   '/reels': 'nav.reels',
@@ -115,6 +117,7 @@ const APP_TITLES: Record<string, string> = {
   '/teacher/reels': 'nav.myReels',
   '/profile': 'home.myProfile',
   '/password': 'profile.changePassword',
+  '/forgot-password': 'auth.forgotTitle',
   '/admin': 'nav.adminDashboard',
   '/admin/dashboard': 'nav.adminDashboard',
   '/admin/users': 'nav.adminUsers',
@@ -125,45 +128,19 @@ const APP_TITLES: Record<string, string> = {
   '/admin/teachers': 'nav.adminTeacherProofs',
   '/admin/features': 'nav.adminFeatures',
 };
-const PAGE_META: Record<string, { title: string; description: string }> = {
-  '/login': {
-    title: 'Log in | تسجيل الدخول | Anees',
-    description: 'Log in to Anees to continue your lessons, quizzes and rewards. سجّل الدخول إلى أنيس لمتابعة دروسك واختباراتك ومكافآتك.',
-  },
-  '/signup': {
-    title: 'Sign up | إنشاء حساب | Anees',
-    description: 'Create your Anees account as a student or a teacher. أنشئ حسابك في أنيس كطالب أو معلّم وابدأ التعلّم.',
-  },
-  '/forgot-password': { title: 'Reset password | استعادة كلمة المرور | Anees', description: '' },
-  '/verify-email': { title: 'Verify email | تفعيل البريد | Anees', description: '' },
-  '/privacy': { title: 'Privacy policy | سياسة الخصوصية | Anees', description: '' },
-  '/terms': { title: 'Terms and conditions | الشروط والأحكام | Anees', description: '' },
-  '/cookies': { title: 'Cookie policy | سياسة ملفات تعريف الارتباط | Anees', description: '' },
-};
-let defaultDescription: string | null = null;
-const SITE_ORIGIN = 'https://anees-qa.site';
 
 function PageMeta() {
   const { pathname } = useLocation();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   useEffect(() => {
-    const meta = PAGE_META[pathname];
+    // The page's language: the address's on a public page, and on "/" (also the signed-in home) the person's own choice.
+    const { lang: pageLang, base } = splitLocale(pathname);
+    const seo = pageLang ? PAGE_SEO[lang][base as keyof (typeof PAGE_SEO)['ar']] : null;
     const other = pathname.startsWith('/profile/') ? decodeURIComponent(pathname.slice(9)) : APP_TITLES[pathname] && t(APP_TITLES[pathname]);
-    document.title = meta?.title ?? (other ? `${other} | ${t('auth.heroTitle')}` : SITE_TITLE);
-    // Each public page names itself as the address Google should list (they all share one HTML shell, so without this the
-    // login, sign-up and policy pages can look like copies of the home page); every other address points to the home page.
-    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement('link');
-      canonical.rel = 'canonical';
-      document.head.appendChild(canonical);
-    }
-    canonical.href = `${SITE_ORIGIN}${meta ? pathname : '/'}`;
+    document.title = seo?.title ?? (other ? `${other} | ${t('auth.heroTitle')}` : SITE_TITLE);
     const tag = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (!tag) return;
-    if (defaultDescription === null) defaultDescription = tag.content;
-    tag.content = meta?.description || defaultDescription;
-  }, [pathname, t]);
+    if (tag && seo) tag.content = seo.description;
+  }, [pathname, lang, t]);
   return null;
 }
 
@@ -190,19 +167,12 @@ function FullScreenLoader() {
 
 function ProtectedLayout() {
   const { user, loading } = useAuth();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { pathname } = useLocation();
   const { siteOn, isOn } = useFeatures();
   if (loading) return <FullScreenLoader />;
   // A visitor who isn't signed in lands on the public landing page at "/"; any other private URL still goes to login.
-  if (!user)
-    return pathname === '/' ? (
-      <Suspense fallback={<FullScreenLoader />}>
-        <LandingPage />
-      </Suspense>
-    ) : (
-      <Navigate to="/login" replace />
-    );
+  if (!user) return pathname === '/' ? <VisitorLanding /> : <Navigate to={localePath('/login', lang)} replace />;
   // A Google sign-up has to give its name / school / grade (and a teacher's ID) before anything else.
   if (user.profileComplete === false) return <CompleteProfilePage />;
   // The admin has closed the whole site for this kind of account (maintenance): only the notice. An admin is never shut out.
@@ -319,11 +289,32 @@ function ProfileHome() {
   return <ProfilePage />;
 }
 
+/** The landing page for a visitor ("/" in Arabic, "/en" in English), in the language they chose (useVisitorLanguageRedirect). */
+function VisitorLanding() {
+  const redirect = useVisitorLanguageRedirect();
+  if (redirect) return <Navigate to={redirect} replace />;
+  return (
+    <Suspense fallback={<FullScreenLoader />}>
+      <LandingPage />
+    </Suspense>
+  );
+}
+
+/** "/en": the English landing page; someone signed in goes to their home at "/". */
+function EnglishLanding() {
+  const { user, loading } = useAuth();
+  if (loading) return <FullScreenLoader />;
+  if (user) return <Navigate to="/" replace />;
+  return <VisitorLanding />;
+}
+
 function PublicOnlyLayout() {
   const { user, loading } = useAuth();
+  const redirect = useVisitorLanguageRedirect(!loading && !user);
   if (loading) return <FullScreenLoader />;
   // First page after signing in: students and teachers land on Reels, admins land on the admin panel.
   if (user) return <Navigate to={user.role === 'admin' ? '/admin' : '/reels'} replace />;
+  if (redirect) return <Navigate to={redirect} replace />;
   return (
     <div style={{ position: 'relative' }}>
       <div className="flex gap-sm" style={{ position: 'absolute', top: 16, insetInlineEnd: 16, zIndex: 10 }}>
@@ -352,9 +343,14 @@ export default function App() {
             <ScrollToTop />
             <Routes>
               {/* Public regardless of auth state — a visitor should be able to read these before ever signing up. */}
+              {/* Each in Arabic at its own address and in English under /en (lib/locale.ts). */}
               <Route path="/privacy" element={<PrivacyPolicyPage />} />
               <Route path="/terms" element={<TermsPage />} />
               <Route path="/cookies" element={<CookiePolicyPage />} />
+              <Route path="/en/privacy" element={<PrivacyPolicyPage />} />
+              <Route path="/en/terms" element={<TermsPage />} />
+              <Route path="/en/cookies" element={<CookiePolicyPage />} />
+              <Route path="/en" element={<EnglishLanding />} />
               <Route
                 path="/welcome"
                 element={
@@ -387,6 +383,8 @@ export default function App() {
               <Route element={<PublicOnlyLayout />}>
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/signup" element={<SignupPage />} />
+                <Route path="/en/login" element={<LoginPage />} />
+                <Route path="/en/signup" element={<SignupPage />} />
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/verify-email" element={<VerifyEmailPage />} />
               </Route>

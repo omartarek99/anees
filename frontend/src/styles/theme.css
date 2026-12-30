@@ -149,8 +149,8 @@
    (language-context.tsx keeps it in sync with the language toggle) rather than a
    [dir="rtl"] selector, since the font choice tracks script, not text direction. */
 html[lang='ar'] {
-  --font-heading: 'Almarai', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
-  --font-body: 'Noto Sans Arabic', 'Segoe UI', Tahoma, Geneva, sans-serif;
+  --font-heading: 'Almarai', 'Noto Sans Arabic Variable', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --font-body: 'Noto Sans Arabic Variable', 'Noto Sans Arabic', 'Segoe UI', Tahoma, Geneva, sans-serif;
   --leading-heading: 1.4;
 }
 
@@ -4996,8 +4996,8 @@ label,
   position: absolute;
   inset: 0;
   overflow: hidden;
-  -webkit-mask: url(/icons/logo-mark.png) center / contain no-repeat;
-  mask: url(/icons/logo-mark.png) center / contain no-repeat;
+  -webkit-mask: url(/icons/logo-mark.webp) center / contain no-repeat;
+  mask: url(/icons/logo-mark.webp) center / contain no-repeat;
 }
 /* the band itself slides by transform (the compositor's job), not by moving a background, which repainted the masked layer every frame */
 .intro-gloss::before {

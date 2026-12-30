@@ -18,13 +18,21 @@ const cspInlineScripts = () => ({
   },
 });
 
-export default defineConfig({
-  plugins: [react(), cspInlineScripts()],
+// Developer notes in index.html stay in the source, not in the pages the site serves.
+const stripHtmlComments = () => ({
+  name: 'strip-html-comments',
+  apply: 'build' as const,
+  transformIndexHtml: (html: string) => html.replace(/<!--[\s\S]*?-->\s*/g, ''),
+});
+
+export default defineConfig(({ isSsrBuild }) => ({
+  plugins: [react(), cspInlineScripts(), stripHtmlComments()],
   // The source code is not shipped with the site: no source maps, and no comments left in the built files.
   esbuild: { legalComments: 'none' },
   build: {
     sourcemap: false,
-    rollupOptions: {
+    // The pre-render build (npm run build, scripts/prerender.mjs) is a Node bundle: it keeps the default file names and chunks.
+    rollupOptions: isSsrBuild ? {} : {
       // Libraries change far less often than app code: separate chunks stay cached across deploys.
       // 10-character hashes (the default is 8): every built file gets a new address, so a browser that cached a "not found" for an old address during a
       // deploy (the files are cached for a year) never asks for it again.
@@ -42,4 +50,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

@@ -26,7 +26,7 @@
         },
         {
           "key": "Content-Security-Policy-Report-Only",
-          "value": "default-src 'self'; script-src 'self' 'sha256-CJ9oNFT0z13MdmUlDt8MbLRiwjXgqaFZDZe0WuiuH5E=' 'sha256-BgNpq1X4JvozRcUi4yJShzytIsbI8gIi1urtVWD+Gdk=' 'sha256-3JR2ZChEZ7k6mg7uZ/bQrPcZGhaw7db86KvvC6jrFLI=' https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.googleapis.com https://*.r2.cloudflarestorage.com https://*.supabase.co; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /api/csp-report"
+          "value": "default-src 'self'; script-src 'self' 'sha256-6I5/8VStG4r8mo0Ypd7BMMreiIEupOHZtk+ixGL5ug4=' 'sha256-3JR2ZChEZ7k6mg7uZ/bQrPcZGhaw7db86KvvC6jrFLI=' https://apis.google.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.googleapis.com https://*.r2.cloudflarestorage.com https://*.supabase.co; frame-src https://*.firebaseapp.com https://accounts.google.com https://apis.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /api/csp-report"
         }
       ]
     },
@@ -44,7 +44,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=86400, stale-while-revalidate=604800"
+          "value": "public, max-age=2592000, stale-while-revalidate=604800"
         }
       ]
     },
@@ -108,6 +108,11 @@
   ],
   "redirects": [
     {
+      "source": "/:path((?!api/).+)/",
+      "destination": "/:path",
+      "permanent": true
+    },
+    {
       "source": "/((?!api/).*)",
       "has": [
         {
@@ -125,8 +130,24 @@
       "destination": "https://anees-gpkt.onrender.com/api/:path*"
     },
     {
-      "source": "/((?!api/|assets/|images/|icons/|downloads/).*)",
-      "destination": "/index.html"
+      "source": "/(login|signup|privacy|terms|cookies)",
+      "destination": "/pages/$1.html"
+    },
+    {
+      "source": "/en",
+      "destination": "/pages/en.html"
+    },
+    {
+      "source": "/en/(login|signup|privacy|terms|cookies)",
+      "destination": "/pages/en-$1.html"
+    },
+    {
+      "source": "/(welcome|forgot-password|verify-email|reels|map|craft|worksheets|leaderboard|friends|password|profile|admin|teacher/reels)",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/(profile|admin)/:rest",
+      "destination": "/app.html"
     }
   ]
 }

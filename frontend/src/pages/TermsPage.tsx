@@ -2,20 +2,20 @@ import { useLanguage } from '../lib/language-context';
 import { LegalPageShell, LegalSection } from '../components/LegalPageShell';
 import { ConductRules } from '../components/ConductRules';
 
-const EFFECTIVE_DATE = '6 September 2026';
-const EFFECTIVE_DATE_AR = '٦ سبتمبر ٢٠٢٦';
+const EFFECTIVE_DATE = '30 December 2026';
+const EFFECTIVE_DATE_AR = '٣٠ ديسمبر ٢٠٢٦';
 
 const CONTENT = {
   en: [
     {
       heading: '1. Acceptance of Terms',
-      body: ['By creating an account or using Anees, you (or, if you are a child, your parent/guardian or teacher on your behalf) agree to these Terms and to our Privacy Policy.'],
+      body: ['By creating an account or using Anees, you agree to these Terms and to our Privacy Policy. If you are a child, your parent or guardian agrees for you: a student account starts only once a parent or guardian has given their consent (see the Privacy Policy).'],
     },
     {
       heading: '2. Who Can Use Anees',
       body: [
-        'Anees is designed for 5th-grade students and their teachers. Signup requires choosing an account type (student or teacher); students also select a grade.',
-        'A parent, guardian, or teacher should be involved in setting up a child\'s account.',
+        'Anees is made for school students in Qatar and their teachers. Sign-up asks for an account type (student or teacher); students also choose their grade, and a student account needs a parent\'s or guardian\'s email address.',
+        'Teacher accounts are checked by the Anees team before they can post lessons or send worksheets.',
       ],
     },
     {
@@ -35,7 +35,7 @@ const CONTENT = {
     {
       heading: '5. Educational Content',
       body: [
-        'Lesson and quiz content is written to be factually accurate, but Anees is a learning tool, not a substitute for a teacher or an official curriculum. Map levels beyond the first 10 are shown as "Coming Soon" and are not yet real lesson content.',
+        'Lessons and quizzes are written to be accurate, but Anees is a learning tool, not a substitute for a teacher or an official curriculum. Some parts of Anees are still being built and may change.',
       ],
     },
     {
@@ -49,7 +49,7 @@ const CONTENT = {
     {
       heading: '7. No Warranty',
       body: [
-        'Anees is currently a local development project provided "as is," with no guarantee of uptime, accuracy, or fitness for a particular purpose, and without any formal support commitment. Use it accordingly, especially if evaluating it for real classroom use.',
+        'Anees is provided "as is" and "as available". We work to keep it running and accurate, but we cannot guarantee that it will always be available or free of errors.',
       ],
     },
     {
@@ -58,19 +58,19 @@ const CONTENT = {
     },
     {
       heading: '9. Contact',
-      body: ['Questions about these Terms? Contact the person or school administering your installation of Anees.'],
+      body: ['Questions about these Terms? Write to info@anees-qa.site.'],
     },
   ],
   ar: [
     {
       heading: '١. الموافقة على الشروط',
-      body: ['بإنشاء حساب أو استخدام أنيس، فإنك (أو ولي أمرك أو معلمك نيابةً عنك إن كنت طفلاً) توافق على هذه الشروط وعلى سياسة الخصوصية الخاصة بنا.'],
+      body: ['بإنشاء حساب أو استخدام أنيس، فإنك توافق على هذه الشروط وعلى سياسة الخصوصية. وإن كنت طفلًا فإن ولي أمرك يوافق نيابةً عنك: لا يبدأ حساب الطالب إلا بعد موافقة ولي الأمر (راجع سياسة الخصوصية).'],
     },
     {
       heading: '٢. من يمكنه استخدام أنيس',
       body: [
-        'صُمم أنيس لطلاب الصف الخامس ومعلميهم. يتطلب التسجيل اختيار نوع الحساب (طالب أو معلم)؛ ويختار الطلاب أيضًا صفهم الدراسي.',
-        'ينبغي أن يشارك أحد الوالدين أو ولي الأمر أو المعلم في إعداد حساب الطفل.',
+        'صُمّم أنيس لطلاب المدارس في قطر ومعلميهم. يطلب التسجيل اختيار نوع الحساب (طالب أو معلم)؛ ويختار الطلاب صفهم الدراسي أيضًا، ويحتاج حساب الطالب إلى البريد الإلكتروني لولي أمره.',
+        'يراجع فريق أنيس حسابات المعلمين قبل أن يتمكّنوا من نشر الدروس أو إرسال أوراق العمل.',
       ],
     },
     {
@@ -90,7 +90,7 @@ const CONTENT = {
     {
       heading: '٥. المحتوى التعليمي',
       body: [
-        'محتوى الدروس والاختبارات مكتوب ليكون دقيقًا، لكن أنيس أداة تعليمية وليس بديلاً عن معلم أو منهج رسمي. مستويات الخريطة بعد أول ١٠ مستويات معروضة كـ"قريبًا" وليست محتوى دروس فعلي بعد.',
+        'محتوى الدروس والاختبارات مكتوب ليكون دقيقًا، لكن أنيس أداة تعليمية وليس بديلًا عن معلم أو منهج رسمي. بعض أجزاء أنيس ما زالت قيد البناء وقد تتغيّر.',
       ],
     },
     {
@@ -104,7 +104,7 @@ const CONTENT = {
     {
       heading: '٧. عدم وجود ضمان',
       body: [
-        'أنيس حاليًا مشروع تطوير محلي يُقدَّم "كما هو"، دون أي ضمان لاستمرارية التشغيل أو الدقة أو الملاءمة لغرض معين، ودون أي التزام رسمي بالدعم. استخدمه على هذا الأساس، خصوصًا عند تقييمه للاستخدام الفعلي داخل الصف.',
+        'يُقدَّم أنيس "كما هو" و"حسب توفّره". نعمل على أن يبقى متاحًا ودقيقًا، لكن لا يمكننا ضمان توفّره دائمًا أو خلوّه من الأخطاء.',
       ],
     },
     {
@@ -113,7 +113,7 @@ const CONTENT = {
     },
     {
       heading: '٩. التواصل',
-      body: ['لديك أسئلة حول هذه الشروط؟ تواصل مع الشخص أو المدرسة المسؤولة عن تشغيل نسخة أنيس لديك.'],
+      body: ['لديك أسئلة حول هذه الشروط؟ راسلنا على info@anees-qa.site.'],
     },
   ],
 };

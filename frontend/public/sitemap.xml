@@ -1,39 +1,77 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<!-- The public pages, in Arabic and English (src/lib/locale.ts). Log in and sign up are left out on purpose: they are not pages people search for.
+     lastmod is the date the page text last changed: update it with the page. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://anees-qa.site/</loc>
-    <lastmod>2026-10-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://anees-qa.site/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://anees-qa.site/en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://anees-qa.site/en" />
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://anees-qa.site/login</loc>
-    <lastmod>2026-10-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://anees-qa.site/signup</loc>
-    <lastmod>2026-10-29</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <loc>https://anees-qa.site/en</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://anees-qa.site/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://anees-qa.site/en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://anees-qa.site/en" />
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
   </url>
   <url>
     <loc>https://anees-qa.site/privacy</loc>
-    <lastmod>2026-10-29</lastmod>
-    <changefreq>yearly</changefreq>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://anees-qa.site/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://anees-qa.site/en/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://anees-qa.site/en/privacy" />
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://anees-qa.site/en/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://anees-qa.site/privacy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://anees-qa.site/en/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://anees-qa.site/en/privacy" />
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://anees-qa.site/terms</loc>
-    <lastmod>2026-10-29</lastmod>
-    <changefreq>yearly</changefreq>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://anees-qa.site/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://anees-qa.site/en/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://anees-qa.site/en/terms" />
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://anees-qa.site/en/terms</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://anees-qa.site/terms" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://anees-qa.site/en/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://anees-qa.site/en/terms" />
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://anees-qa.site/cookies</loc>
-    <lastmod>2026-10-29</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://anees-qa.site/cookies" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://anees-qa.site/en/cookies" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://anees-qa.site/en/cookies" />
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://anees-qa.site/en/cookies</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://anees-qa.site/cookies" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://anees-qa.site/en/cookies" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://anees-qa.site/en/cookies" />
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.2</priority>
   </url>
 </urlset>

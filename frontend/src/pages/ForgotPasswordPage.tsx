@@ -3,6 +3,7 @@ import { toLatinDigits } from '../lib/bidi';
 import { Link } from 'react-router-dom';
 import { api, ApiError } from '../lib/api';
 import { useLanguage } from '../lib/language-context';
+import { localePath } from '../lib/locale';
 import { translateApiError } from '../lib/i18n';
 import { AuthShell } from '../components/AuthShell';
 import { PasswordRules } from '../components/PasswordRules';
@@ -78,7 +79,7 @@ export function ForgotPasswordPage() {
   if (step === 'done') {
     return (
       <AuthShell title={t('auth.resetDoneTitle')} subtitle={t('auth.resetDoneBody')}>
-        <Link className="btn btn-primary btn-block" to="/login" style={{ textAlign: 'center' }}>
+        <Link className="btn btn-primary btn-block" to={localePath('/login', lang)} style={{ textAlign: 'center' }}>
           {t('auth.loginButton')}
         </Link>
       </AuthShell>
@@ -178,7 +179,7 @@ export function ForgotPasswordPage() {
       )}
 
       <p className="text-center muted" style={{ marginTop: 18 }}>
-        <Link to="/login">{t('auth.backToLogin')}</Link>
+        <Link to={localePath('/login', lang)}>{t('auth.backToLogin')}</Link>
       </p>
     </AuthShell>
   );

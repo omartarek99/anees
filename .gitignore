@@ -6,6 +6,7 @@ fastapi-backend/**/__pycache__/
 
 # Build output
 dist/
+dist-ssr/
 *.tsbuildinfo
 
 # Local SQLite database — regenerated automatically (with seed data) on first `npm run dev`
